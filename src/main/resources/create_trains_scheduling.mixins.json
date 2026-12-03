@@ -12,7 +12,8 @@
     "ScheduleRuntimeSeparationMixin",
     "TrainSeparationQueueMixin",
     "TrainSeparationHoldDebugMixin",
-    "SlidingDoorRadiusMixin"
+    "SlidingDoorRadiusMixin",
+    "SlidingDoorDepartureMixin"
   ],
   "client": [
     "StationScreenDoorRadiusMixin",
