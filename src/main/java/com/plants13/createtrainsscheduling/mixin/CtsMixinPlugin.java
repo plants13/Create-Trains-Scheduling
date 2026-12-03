@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 import com.plants13.createtrainsscheduling.CreateTrainsScheduling;
+import com.plants13.createtrainsscheduling.compat.crn.CrnVersion;
 
 import net.neoforged.fml.loading.LoadingModList;
 
@@ -33,7 +34,46 @@ public class CtsMixinPlugin implements IMixinConfigPlugin {
     /** 加 {@code -Dcts.debugSeparation=true} 才启用扣车诊断日志 mixin（还要打开 debugLogging 配置）。 */
     private static final String DEBUG_SEPARATION_PROPERTY = "cts.debugSeparation";
 
+    private static final String CRN_MOD_ID = "createrailwaysnavigator";
+
+    /** 针对 CRN 0.10 分隔列车缺陷的两个补偿 mixin（CRN 0.10.1 起不再需要）。 */
+    private static final Set<String> SEPARATION_WORKAROUND_MIXINS = Set.of(
+            "com.plants13.createtrainsscheduling.mixin.ScheduleRuntimeSeparationMixin",
+            "com.plants13.createtrainsscheduling.mixin.TrainSeparationQueueMixin");
+
     private static Boolean xaeroLoaded;
+
+    private static Boolean crnSeparationWorkaroundNeeded;
+
+    /**
+     * 是否需要本模组的车站 FIFO 补偿。
+     *
+     * <p>CRN 0.10.1 已自行按 FIFO 扣车（"Multiple trains waiting for train separation may depart at
+     * the same time" / "FIFO is now used in train separation"）。此时继续注入会与其叠加，
+     * 让列车多等一个间隔，因此必须停用。
+     *
+     * <p>版本号从 {@link LoadingModList} 读：mixin 应用阶段 {@code ModList} 还没建好。
+     * 版本号解析失败时保留补偿（见 {@link CrnVersion#hasSeparationFifo}）。
+     */
+    private static boolean isCrnSeparationWorkaroundNeeded() {
+        if (crnSeparationWorkaroundNeeded == null) {
+            String version = null;
+            LoadingModList modList = LoadingModList.get();
+            if (modList != null) {
+                var file = modList.getModFileById(CRN_MOD_ID);
+                if (file != null) {
+                    version = file.versionString();
+                }
+            }
+            boolean handledByCrn = CrnVersion.hasSeparationFifo(version);
+            crnSeparationWorkaroundNeeded = !handledByCrn;
+            CreateTrainsScheduling.LOGGER.info(
+                    "[CTS] CRN version '{}': station FIFO workaround {}",
+                    version,
+                    handledByCrn ? "disabled (CRN >= 0.10.1 does it itself)" : "enabled");
+        }
+        return crnSeparationWorkaroundNeeded;
+    }
 
     private static boolean isXaeroLoaded() {
         if (xaeroLoaded == null) {
@@ -60,6 +100,9 @@ public class CtsMixinPlugin implements IMixinConfigPlugin {
         }
         if (DEBUG_SEPARATION_MIXIN.equals(mixinClassName)) {
             return Boolean.getBoolean(DEBUG_SEPARATION_PROPERTY);
+        }
+        if (SEPARATION_WORKAROUND_MIXINS.contains(mixinClassName)) {
+            return isCrnSeparationWorkaroundNeeded();
         }
         return true;
     }

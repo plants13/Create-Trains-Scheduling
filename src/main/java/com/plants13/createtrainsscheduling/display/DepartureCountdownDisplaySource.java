@@ -69,9 +69,11 @@ public final class DepartureCountdownDisplaySource extends DisplaySource {
                 config.remove(KEY_DEPARTED_AT);
                 return EMPTY;
             }
-            // 整体提前 1 秒：倒计时少读一秒，并在最后 1 秒直接切到绿色横线
+            // 整体提前 1 秒：倒计时少读一秒，并在最后 1 秒直接切到绿色横线。
+            // 只有条目里的条件全部完成才画绿色：条件之间（例如"等待 10s"接"关门 3s"）交界处
+            // 剩余时间会短暂归零，那种情况下要继续读数字，否则会闪一下绿色再跳回倒计时。
             long adjusted = result.ticks() - DISPLAY_LEAD_TICKS;
-            if (adjusted <= 0) {
+            if (adjusted <= 0 && result.conditionsDone()) {
                 if (!config.contains(KEY_DEPARTED_AT)) {
                     config.putLong(KEY_DEPARTED_AT, now);
                 }
@@ -79,7 +81,7 @@ public final class DepartureCountdownDisplaySource extends DisplaySource {
                         .withStyle(ChatFormatting.GREEN));
             }
             config.remove(KEY_DEPARTED_AT);
-            long seconds = Math.max(1, (adjusted + 19) / 20);
+            long seconds = Math.max(1, (Math.max(adjusted, 0L) + 19) / 20);
             return List.of(Component.literal(Long.toString(seconds))
                     .withStyle(ChatFormatting.RED));
         }

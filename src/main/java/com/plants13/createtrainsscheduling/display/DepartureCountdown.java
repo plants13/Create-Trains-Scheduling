@@ -2,6 +2,8 @@
 
 package com.plants13.createtrainsscheduling.display;
 
+import java.util.List;
+
 import com.plants13.createtrainsscheduling.compat.crn.CrnBridge;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.schedule.Schedule;
@@ -24,11 +26,12 @@ import net.minecraft.world.level.Level;
 public final class DepartureCountdown {
 
     /**
-     * @param ticks   剩余 tick；未知时为 -1
-     * @param exact   是否所有条件都可精确计算
-     * @param blocker 第一个无法计算的条件 id（精确时为空串）
+     * @param ticks          剩余 tick；未知时为 -1
+     * @param exact          是否可精确计算
+     * @param blocker        第一个无法计算的条件 id（精确时为空串）
+     * @param conditionsDone 条件是否已全部完成（只剩 CRN 的墙钟扣车）；false 时列车还没真正走到发车点
      */
-    public record Result(long ticks, boolean exact, String blocker) {}
+    public record Result(long ticks, boolean exact, String blocker, boolean conditionsDone) {}
 
     private DepartureCountdown() {}
 
@@ -50,51 +53,68 @@ public final class DepartureCountdown {
         }
         ScheduleEntry entry = schedule.entries.get(runtime.currentEntry);
         if (entry.instruction == null || !entry.instruction.supportsConditions()) {
-            return new Result(0, true, "");
+            return new Result(0, true, "", true);
         }
         if (entry.conditions == null || entry.conditions.isEmpty()) {
-            return new Result(0, true, "");
+            return new Result(0, true, "", true);
         }
 
-        long maxTicks = 0;
-        boolean exact = true;
-        String blocker = "";
+        // Create 的 conditions 是"行"的列表，行内是一串**顺序**条件（conditionProgress 就是链上的下标），
+        // 任一行走完，这个条目就结束。所以到发车的时间 = 各行"当前条件剩余 + 本行剩余条件"里的最小值。
+        long holdTicks = Math.max(0L, CrnBridge.trainSeparationHoldTicks(train, entry));
+        long bestTicks = -1L;
         for (int column = 0; column < entry.conditions.size(); column++) {
-            ScheduleWaitCondition condition = currentCondition(runtime, entry, column);
-            if (condition == null) {
-                continue; // 该列条件已完成
+            List<ScheduleWaitCondition> chain = entry.conditions.get(column);
+            int progress = progressOf(runtime, column);
+            if (progress >= chain.size()) {
+                // 这一行已经走完 → 条目马上结束，只剩 CRN 的墙钟扣车
+                return new Result(holdTicks, true, "", true);
             }
-            CompoundTag context = conditionContext(runtime, column);
-            Long remaining = remainingTicks(level, train, entry, condition, context);
+            ScheduleWaitCondition condition = chain.get(progress);
+            Long remaining = remainingTicks(level, train, entry, condition, conditionContext(runtime, column));
             if (remaining == null) {
-                exact = false;
-                if (blocker.isEmpty()) {
-                    blocker = String.valueOf(condition.getId());
-                }
-                continue;
+                return new Result(-1, false, String.valueOf(condition.getId()), false);
             }
-            maxTicks = Math.max(maxTicks, remaining);
+            long total = remaining + chainAfter(chain, progress);
+            bestTicks = bestTicks < 0 ? total : Math.min(bestTicks, total);
         }
-        // CRN 的列车分离是"到点才允许发车"的墙钟约束：条件组完成后 CRN 会取消 tickConditions，
-        // 此时 conditionProgress 已越过该组，必须单独把剩余 hold 计入，否则会误判为 0。
-        maxTicks = Math.max(maxTicks, CrnBridge.trainSeparationHoldTicks(train, entry));
-
-        return exact ? new Result(maxTicks, true, "") : new Result(-1, false, blocker);
+        if (bestTicks < 0) {
+            return new Result(0, true, "", true);
+        }
+        return new Result(Math.max(bestTicks, holdTicks), true, "", false);
     }
 
-    private static ScheduleWaitCondition currentCondition(ScheduleRuntime runtime, ScheduleEntry entry, int column) {
-        if (column >= entry.conditions.size()) {
-            return null;
+    /**
+     * 同一条条件链上，当前条件之后还要等多久。
+     *
+     * <p>例如一条链是"等待 10s → 关门 3s"，在等待阶段就要把后面的 3s 也加进来，
+     * 显示成 13s 一路降到 3s，而不是前一段归零时闪一下绿色再跳成 3s。
+     *
+     * <p>只累加可预测的定时条件；遇到不可预测的（货物 / 红石…）就停止累加，不硬编一个数。
+     */
+    private static long chainAfter(List<ScheduleWaitCondition> chain, int progress) {
+        long sum = 0L;
+        for (int i = progress + 1; i < chain.size(); i++) {
+            ScheduleWaitCondition next = chain.get(i);
+            if (next == null || CrnBridge.isTrainSeparationCondition(next)) {
+                // 分隔条件是墙钟约束，不当作"停留时长"累加
+                continue;
+            }
+            if (!(next instanceof TimedWaitCondition timed)) {
+                break;
+            }
+            sum += timed.totalWaitTicks();
         }
-        int progress = runtime.conditionProgress != null && column < runtime.conditionProgress.size()
-                ? runtime.conditionProgress.get(column)
-                : 0;
-        if (progress >= entry.conditions.get(column)
-                .size()) {
-            return null;
+        return sum;
+    }
+
+    /** 该行当前走到链上的第几个条件。 */
+    private static int progressOf(ScheduleRuntime runtime, int column) {
+        if (runtime.conditionProgress == null || column >= runtime.conditionProgress.size()) {
+            return 0;
         }
-        return entry.conditions.get(column)
-                .get(progress);
+        Integer progress = runtime.conditionProgress.get(column);
+        return progress == null ? 0 : progress;
     }
 
     private static CompoundTag conditionContext(ScheduleRuntime runtime, int column) {

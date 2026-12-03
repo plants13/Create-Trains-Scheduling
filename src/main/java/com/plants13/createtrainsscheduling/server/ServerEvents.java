@@ -11,6 +11,7 @@ import com.plants13.createtrainsscheduling.dispatch.DirectDispatchTracker;
 import com.plants13.createtrainsscheduling.dispatch.SignalOverrideManager;
 import com.plants13.createtrainsscheduling.dispatch.OneOffScheduleTracker;
 import com.plants13.createtrainsscheduling.network.DispatchNetwork;
+import com.plants13.createtrainsscheduling.schedule.DoorCloseGate;
 
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -54,6 +55,7 @@ public final class ServerEvents {
         SignalOverrideManager.clearAll();
         SignalOverrideManager.TICKING.remove();
         StationDepartureQueue.clear();
+        DoorCloseGate.clear();
         OneOffScheduleTracker.clear();
         DirectDispatchTracker.clear();
         StationDoorRadiusService.clear();

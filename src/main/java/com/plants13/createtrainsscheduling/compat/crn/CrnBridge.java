@@ -164,6 +164,21 @@ public final class CrnBridge {
     }
 
     public static String describe() {
-        return "CRN active=" + isActive() + ", trackedTrains=" + trackedTrainCount();
+        return "CRN " + versionString() + " active=" + isActive() + ", trackedTrains=" + trackedTrainCount();
+    }
+
+    /**
+     * CRN 的原始版本字符串（两种写法都可能出现，见 {@link CrnVersion}）。
+     *
+     * <p>读不到时返回 {@code "?"}，不影响其它功能。
+     */
+    public static String versionString() {
+        try {
+            var file = net.neoforged.fml.ModList.get()
+                    .getModFileById("createrailwaysnavigator");
+            return file == null ? "?" : file.versionString();
+        } catch (Throwable ignored) {
+            return "?";
+        }
     }
 }
