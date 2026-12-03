@@ -4,6 +4,7 @@ package com.plants13.createtrainsscheduling.schedule.condition;
 
 import com.plants13.createtrainsscheduling.CreateTrainsScheduling;
 import com.plants13.createtrainsscheduling.schedule.DoorCloseGate;
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.content.trains.entity.Train;
 import com.simibubi.create.content.trains.schedule.condition.ScheduledDelay;
 
@@ -62,7 +63,9 @@ public class DoorCloseDelayCondition extends ScheduledDelay {
 
     @Override
     public Pair<ItemStack, Component> getSummary() {
-        return Pair.of(ItemStack.EMPTY, Component.translatable(LANG + "summary", formatTime(true)));
+        // 用列车门的物品图标，和 Create 自带的"调度延迟"区分开
+        return Pair.of(new ItemStack(AllBlocks.TRAIN_DOOR.get()),
+                Component.translatable(LANG + "summary", formatTime(true)));
     }
 
     @Override
