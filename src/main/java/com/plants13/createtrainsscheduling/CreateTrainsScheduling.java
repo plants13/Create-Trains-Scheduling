@@ -90,12 +90,15 @@ public class CreateTrainsScheduling {
         }
         if (Boolean.getBoolean("cts.selftest")) {
             ScheduleSelfTest.run(null);
+            com.plants13.createtrainsscheduling.compat.crn.CrnVersion.selfTest();
         }
     }
 
     private void gatherData(final GatherDataEvent event) {
         // 开发期自检：只在 runData 里执行，验证 JSON <-> Schedule 往返无损
         event.getLookupProvider().thenAccept(ScheduleSelfTest::run);
+        // 版本号解析自检不需要 registry，直接在这里跑（CI 依赖它的 PASS 行）
+        com.plants13.createtrainsscheduling.compat.crn.CrnVersion.selfTest();
     }
 
     private void commonSetup(final FMLCommonSetupEvent event) {
