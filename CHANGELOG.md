@@ -30,12 +30,6 @@ Release notes for Create: Trains Scheduling (Minecraft 1.21.1 / NeoForge). Entri
 
 - 移除从未生效的配置项 `forceReleaseDurationTicks`：`/cts override` 不带时长时一直为“下一信号”事件制；需要时间制请显式传 ticks
 
-**工程**
-
-- 新增 JUnit 单元测试（NbtJson、时刻表校验器、CRN 版本解析、剪贴板本地授权）并接入 CI
-- CI 新增 CRN 0.10.0 / 0.10.1 双版本兼容作业；`runData` 自检扩展到多条目、条件链与 6 个服务端可验证的 mixin 目标类
-- 新增公开文档：`CONTRIBUTING.md`、`SECURITY.md`、`CHANGELOG.md`、`docs/ARCHITECTURE.md`、`docs/TESTING.md`、`docs/RELEASE.md`，以及 issue / PR 模板
-
 ### English
 
 **Fixed**
@@ -56,12 +50,6 @@ Release notes for Create: Trains Scheduling (Minecraft 1.21.1 / NeoForge). Entri
 **Removed**
 
 - Removed the never-effective `forceReleaseDurationTicks` option: `/cts override` without a duration has always been the "next signal" event-based grant; pass ticks explicitly if you want a timed grant
-
-**Engineering**
-
-- Added JUnit tests (NbtJson, schedule validator, CRN version parsing, local clipboard consent) and wired them into CI
-- Added a CRN 0.10.0 / 0.10.1 compatibility job to CI; extended the `runData` self-test to multiple entries, a condition chain and the six server-loadable mixin target classes
-- Added public documentation: `CONTRIBUTING.md`, `SECURITY.md`, `CHANGELOG.md`, `docs/ARCHITECTURE.md`, `docs/TESTING.md`, `docs/RELEASE.md`, plus issue / PR templates
 
 ## v0.0.12-alpha-1.21.1Neo-C6 (2026-12-03)
 
