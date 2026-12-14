@@ -291,7 +291,9 @@ station.getCircuit("车名或UUID")     -- CRN circuit: line / terminus / catego
 station.getVersion()
 ```
 
-`getTrains()` returns an empty list for a station whose station block entity is not formed yet.
+`getTrains()` returns an empty list while the station block is not bound to a valid track network yet (for
+example right after placement or while its target track is unloaded); it no longer falls back to every
+train. Call `getTrains(true)` if you need the list of all trains across networks.
 
 The peripheral is **read-only** on purpose: dispatching still goes through the map UI / commands with
 permission checks (the station door radius is the documented exception above).

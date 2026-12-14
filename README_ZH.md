@@ -256,7 +256,8 @@ station.getCircuit("车名或UUID")     -- CRN 交路：线路 / 终点 / 种类
 station.getVersion()
 ```
 
-车站方块实体尚未成形时，`getTrains()` 返回空列表。
+车站方块尚未绑定到有效轨道（`GlobalStation` 为空，例如刚放下、目标轨道尚未加载或重建中）时，
+`getTrains()` 返回空列表，不再退回全服列车；需要全服列表请显式调用 `getTrains(true)`。
 
 该外设刻意设计为**只读**：调度仍然必须通过地图 UI / 命令，并经过权限检查（车站开门半径是上文所述的明确例外）。
 

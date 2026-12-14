@@ -30,6 +30,10 @@ Release notes for Create: Trains Scheduling (Minecraft 1.21.1 / NeoForge). Entri
 
 - 移除从未生效的配置项 `forceReleaseDurationTicks`：`/cts override` 不带时长时一直为“下一信号”事件制；需要时间制请显式传 ticks
 
+**迁移提示**
+
+- ComputerCraft：`cts_station.getTrains()` 在车站尚未绑定有效轨道时不再返回全服列车；需要全服列表的 Lua 脚本请改为显式调用 `getTrains(true)`
+
 ### English
 
 **Fixed**
@@ -50,6 +54,10 @@ Release notes for Create: Trains Scheduling (Minecraft 1.21.1 / NeoForge). Entri
 **Removed**
 
 - Removed the never-effective `forceReleaseDurationTicks` option: `/cts override` without a duration has always been the "next signal" event-based grant; pass ticks explicitly if you want a timed grant
+
+**Migration notes**
+
+- ComputerCraft: `cts_station.getTrains()` no longer falls back to every train while the station is not bound to a track network; Lua scripts that relied on that fallback should call `getTrains(true)` explicitly
 
 ## v0.0.12-alpha-1.21.1Neo-C6 (2026-12-03)
 
