@@ -8,11 +8,13 @@ import java.util.UUID;
 
 import com.plants13.createtrainsscheduling.Config;
 import com.plants13.createtrainsscheduling.CreateTrainsScheduling;
+import com.plants13.createtrainsscheduling.StartupConfig;
 import com.plants13.createtrainsscheduling.audit.AuditLog;
 import com.plants13.createtrainsscheduling.client.CircuitInfoCache;
 import com.plants13.createtrainsscheduling.client.ClientScheduleEditorHandler;
 import com.plants13.createtrainsscheduling.client.ClientClipboard;
 import com.plants13.createtrainsscheduling.client.PermissionCache;
+import com.plants13.createtrainsscheduling.client.ServerCapabilities;
 import com.plants13.createtrainsscheduling.client.TrainStatusCache;
 import com.plants13.createtrainsscheduling.compat.crn.CrnBridge;
 import com.plants13.createtrainsscheduling.dispatch.DispatchService;
@@ -20,6 +22,7 @@ import com.plants13.createtrainsscheduling.dispatch.ForceReleasePermission;
 import com.plants13.createtrainsscheduling.dispatch.SignalOverrideManager;
 import com.plants13.createtrainsscheduling.permissions.ModPermission;
 import com.plants13.createtrainsscheduling.server.ScheduleEditorService;
+import com.plants13.createtrainsscheduling.server.ServerRateLimits;
 import com.plants13.createtrainsscheduling.client.StationDoorRadiusClient;
 import com.plants13.createtrainsscheduling.server.StationDoorRadiusService;
 import com.plants13.createtrainsscheduling.server.TrainScheduleService;
@@ -32,6 +35,7 @@ import com.simibubi.create.content.trains.station.GlobalStation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -80,6 +84,8 @@ public final class DispatchNetwork {
                 DispatchNetwork::handlePlayerPermissions);
         registrar.playToClient(EditorJsonPayload.TYPE, EditorJsonPayload.CODEC,
                 DispatchNetwork::handleEditorJson);
+        registrar.playToClient(ServerCapabilitiesPayload.TYPE, ServerCapabilitiesPayload.CODEC,
+                DispatchNetwork::handleServerCapabilities);
         registrar.playToClient(ClipboardRequestPayload.TYPE, ClipboardRequestPayload.CODEC,
                 DispatchNetwork::handleClipboardRequest);
         registrar.playToServer(ClipboardContentPayload.TYPE, ClipboardContentPayload.CODEC,
@@ -237,6 +243,10 @@ public final class DispatchNetwork {
             if (player == null) {
                 return;
             }
+            // 状态查询是只读的（既定设计：对任何玩家开放），但需要按玩家限频，避免被刷包放大服务端开销。
+            if (!ServerRateLimits.tryStatusRequest(player)) {
+                return;
+            }
             Train train = Create.RAILWAYS.trains.get(payload.trainId());
             if (train == null) {
                 return;
@@ -299,6 +309,10 @@ public final class DispatchNetwork {
         context.enqueueWork(() -> ClientScheduleEditorHandler.handleEditorJson(payload));
     }
 
+    private static void handleServerCapabilities(ServerCapabilitiesPayload payload, IPayloadContext context) {
+        context.enqueueWork(() -> ServerCapabilities.accept(payload));
+    }
+
     private static void handleClipboardRequest(ClipboardRequestPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> ClientScheduleEditorHandler.handleClipboardRequest(payload));
     }
@@ -317,6 +331,34 @@ public final class DispatchNetwork {
                 ScheduleEditorService.notifyTimeout(player);
             }
         });
+    }
+
+    /**
+     * 进服时向客户端声明服务端能力（审查 P1-3）。
+     *
+     * <p>新客户端会对比自身启动配置并提示不一致；没有能力通道的客户端如果还带着旧版剪贴板通道，
+     * 说明是本模组旧版（≤0.0.12），服务端直接发一句旧客户端提示。未安装本模组的客户端不受影响。
+     */
+    public static void sendServerCapabilities(ServerPlayer player) {
+        if (player == null) {
+            return;
+        }
+        if (ChannelCheck.canSendTo(player, ServerCapabilitiesPayload.TYPE)) {
+            String version = ModList.get()
+                    .getModContainerById(CreateTrainsScheduling.MODID)
+                    .map(container -> container.getModInfo()
+                            .getVersion()
+                            .toString())
+                    .orElse("unknown");
+            PacketDistributor.sendToPlayer(player, new ServerCapabilitiesPayload(ServerCapabilitiesPayload.PROTOCOL,
+                    version, StartupConfig.registerDoorCloseCondition(), StartupConfig.registerDepartureCountdown()));
+            return;
+        }
+        if (StartupConfig.registerDoorCloseCondition()
+                && ChannelCheck.canSendTo(player, ClipboardRequestPayload.TYPE)) {
+            player.displayClientMessage(
+                    Component.translatable("create_trains_scheduling.compat.old_client"), false);
+        }
     }
 
     /** 把玩家的权限同步给客户端（登录、授权/剥夺后调用）。 */

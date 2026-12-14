@@ -87,6 +87,8 @@ public final class ClientEvents {
      */
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        // 能力握手超时提示（P1-3）：不依赖是否装了 Xaero，所以放在最前面。
+        ServerCapabilities.tick();
         ModList modList = ModList.get();
         if (modList == null || !modList.isLoaded("xaeroworldmap")) {
             return;
@@ -127,6 +129,7 @@ public final class ClientEvents {
      */
     @SubscribeEvent
     public static void onClientLogin(ClientPlayerNetworkEvent.LoggingIn event) {
+        ServerCapabilities.onLogin();
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.getSingleplayerServer() != null) {
             return;
@@ -149,5 +152,7 @@ public final class ClientEvents {
         CircuitInfoCache.clear();
         PermissionCache.clear();
         StationDoorRadiusClient.clear();
+        ClientClipboardConsent.clear();
+        ServerCapabilities.reset();
     }
 }

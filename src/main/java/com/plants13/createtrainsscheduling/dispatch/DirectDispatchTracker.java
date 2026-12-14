@@ -38,10 +38,6 @@ public final class DirectDispatchTracker {
         }
     }
 
-    public static boolean isTracked(Train train) {
-        return train != null && ACTIVE.contains(train.id);
-    }
-
     /** 服务器停止时清空跟踪状态。 */
     public static void clear() {
         ACTIVE.clear();

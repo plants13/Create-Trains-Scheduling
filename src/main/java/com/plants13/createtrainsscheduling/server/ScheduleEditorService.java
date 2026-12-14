@@ -52,6 +52,10 @@ public final class ScheduleEditorService {
             source.sendFailure(Component.translatable("create_trains_scheduling.schedule_editor.player_only"));
             return 0;
         }
+        if (!ServerRateLimits.tryCommand(source, "getcrn")) {
+            source.sendFailure(Component.translatable("create_trains_scheduling.command.throttled"));
+            return 0;
+        }
         if (!ChannelCheck.canSendTo(player, EditorJsonPayload.TYPE)) {
             source.sendFailure(Component.translatable("create_trains_scheduling.schedule_editor.client_missing"));
             return 0;
@@ -73,6 +77,10 @@ public final class ScheduleEditorService {
         ServerPlayer player = source.getPlayer();
         if (player == null) {
             source.sendFailure(Component.translatable("create_trains_scheduling.schedule_editor.player_only"));
+            return 0;
+        }
+        if (!ServerRateLimits.tryCommand(source, "getsch")) {
+            source.sendFailure(Component.translatable("create_trains_scheduling.command.throttled"));
             return 0;
         }
         ItemStack stack = player.getMainHandItem();
@@ -202,6 +210,13 @@ public final class ScheduleEditorService {
             fail(player, Component.translatable("create_trains_scheduling.command.writesch.invalid_json"));
         }
         return true;
+    }
+
+    /** 玩家退出时清掉他的待处理 token 与冷却记录。 */
+    public static void clearExchangeFor(ServerPlayer player) {
+        if (player != null) {
+            EXCHANGE.forget(player.getUUID());
+        }
     }
 
     /** 服务器停止时清空待处理 token 与冷却记录。 */

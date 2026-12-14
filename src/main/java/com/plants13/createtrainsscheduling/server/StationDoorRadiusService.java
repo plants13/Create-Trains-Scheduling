@@ -67,6 +67,13 @@ public final class StationDoorRadiusService {
         }
     }
 
+    /** 玩家退出时清掉他的节流记录。 */
+    public static void clearFor(UUID player) {
+        if (player != null) {
+            LAST_ACTION.remove(player);
+        }
+    }
+
     /** 服务器停止时清空按玩家的节流记录。 */
     public static void clear() {
         LAST_ACTION.clear();

@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "Security vulnerability — report privately"
+    url: "https://github.com/plants13/Create-Trains-Scheduling/security/advisories/new"
+    about: "Do NOT open a public issue for security vulnerabilities. Report them privately via GitHub Security Advisory. See SECURITY.md for the security model and accepted risks."
+  - name: "Security policy (SECURITY.md)"
+    url: "https://github.com/plants13/Create-Trains-Scheduling/blob/main/SECURITY.md"
+    about: "Supported versions, reporting, security model, deliberately accepted risks (door radius, override without interlock), and operator hardening advice."
+  - name: "Repository, README and documentation"
+    url: "https://github.com/plants13/Create-Trains-Scheduling"
+    about: "Project repository: README, compatibility matrix, contributing guide, architecture/testing/release docs."

@@ -39,12 +39,26 @@ public final class ServerEvents {
     public static void onPlayerLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             DispatchNetwork.syncPermissions(player);
+            DispatchNetwork.sendServerCapabilities(player);
+        }
+    }
+
+    /** 玩家退出：清掉按玩家保存的 pending token、冷却/节流记录（审查 P2-2）。 */
+    @SubscribeEvent
+    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            TrainScheduleService.clearExchangeFor(player);
+            ScheduleEditorService.clearExchangeFor(player);
+            StationDoorRadiusService.clearFor(player.getUUID());
+            ServerRateLimits.forget(player.getUUID());
         }
     }
 
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent event) {
         AuditLog.bind(event.getServer());
+        // 从世界存档恢复一次性路线的追踪记录（重启后仍能清理已完成的一次性时刻表）
+        OneOffScheduleTracker.bind(event.getServer());
         CreateTrainsScheduling.LOGGER.info("[CTS] server started; {}; {}", CrnBridge.describe(), SnrCompat.describe());
     }
 
@@ -61,6 +75,7 @@ public final class ServerEvents {
         StationDoorRadiusService.clear();
         TrainScheduleService.clearExchange();
         ScheduleEditorService.clearExchange();
+        ServerRateLimits.clear();
     }
 
     @SubscribeEvent

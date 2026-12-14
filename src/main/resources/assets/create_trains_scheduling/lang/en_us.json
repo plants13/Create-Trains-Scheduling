@@ -8,6 +8,7 @@
   "create_trains_scheduling.command.trains.empty": "There are no trains in this world",
   "create_trains_scheduling.command.trains.header": "Trains (%s):",
   "create_trains_scheduling.command.trains.entry": " - %s | auto=%s | schedule=%s | override=%s",
+  "create_trains_scheduling.command.throttled": "That command is on cooldown, please wait a moment",
   "create_trains_scheduling.command.stations": "Stations (%s): %s",
   "create_trains_scheduling.command.override.no_permission": "You are not allowed to force-release (requires OP or membership in forceReleasePlayers)",
   "create_trains_scheduling.command.override.success.next_signal": "Granted train %s permission to pass the next red signal (expires right after it passes)",
@@ -123,6 +124,17 @@
   "create_trains_scheduling.station.door_radius": "Door radius (0 = all)",
   "create_trains_scheduling.network.route_too_many": "Too many stations in a route (max %s)",
   "create_trains_scheduling.command.route.too_many": "Too many stations in a route (max %s)",
-  "create_trains_scheduling.clipboard.warning": "Heads-up: the schedule import/export feature lets the server read or overwrite your clipboard when you import/export a schedule. Do not keep sensitive content on the clipboard. This warning is shown up to 3 times (disable it in config/create_trains_scheduling-client.toml).",
-  "create_trains_scheduling.schedule_editor.json_too_large": "JSON is too large to send (max %s characters)"
+  "create_trains_scheduling.clipboard.warning": "Heads-up: the schedule import/export feature needs access to your clipboard. In multiplayer you will be asked to allow or deny every clipboard read/write the server requests (no prompt in singleplayer or when you click import/export in our own menu). Do not keep sensitive content on the clipboard.",
+  "create_trains_scheduling.clipboard.prompt.title": "Clipboard access request",
+  "create_trains_scheduling.clipboard.prompt.read": "The server is asking to read your clipboard to import a schedule.\n\nThis prompt appears whenever a server requests clipboard access in multiplayer. If you allow it, the current clipboard contents are sent to the server.",
+  "create_trains_scheduling.clipboard.prompt.write": "The server wants to write exported schedule JSON to your clipboard. This replaces the current clipboard contents.",
+  "create_trains_scheduling.clipboard.prompt.allow": "Allow",
+  "create_trains_scheduling.clipboard.prompt.deny": "Deny",
+  "create_trains_scheduling.clipboard.prompt.denied.read": "Clipboard read denied",
+  "create_trains_scheduling.clipboard.prompt.denied.write": "Clipboard write denied",
+  "create_trains_scheduling.schedule_editor.json_too_large": "JSON is too large to send (max %s characters)",
+  "create_trains_scheduling.compat.old_client": "Your client is older than 0.1.0 (it did not provide the capability handshake): it has no clipboard access prompt, and if it is 0.0.11 or older, schedules using the 'Door Close Delay' condition may not display or edit correctly. Updating your client to the server's version is recommended.",
+  "create_trains_scheduling.compat.old_server": "No capability information received from the server: it may not have this mod installed, or it is version 0.0.12 or older. Schedules using the 'Door Close Delay' condition may not display correctly.",
+  "create_trains_scheduling.compat.door_close_mismatch": "'Door Close Delay' condition setting differs: client %s, server %s. Schedules that use it may be unreadable; set registerDoorCloseCondition to the same value on both sides and restart.",
+  "create_trains_scheduling.compat.countdown_mismatch": "Departure countdown display source setting differs: client %s, server %s. The countdown may render incorrectly; set registerDepartureCountdown to the same value on both sides and restart."
 }

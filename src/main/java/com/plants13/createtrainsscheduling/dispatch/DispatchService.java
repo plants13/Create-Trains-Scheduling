@@ -14,6 +14,7 @@ import com.simibubi.create.content.trains.schedule.Schedule;
 import com.simibubi.create.content.trains.station.GlobalStation;
 
 import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -67,15 +68,23 @@ public final class DispatchService {
                     Component.translatable(PREFIX + "destination.native", target.name));
         }
 
-        // 重名：退化为按站点对象的精确导航
-        train.runtime.discardSchedule();
-        DirectDispatchTracker.markCleared(train);
+        // 重名：退化为按站点对象的精确导航。
+        // 顺序很重要：先查路（只读），确认能到达之后才动时刻表。否则一次不可达的目的地操作
+        // 就会把车上原有（可能是手动放置的）时刻表清掉（审查 P1-2）。
         DiscoveredPath path = train.navigation.findPathTo(target, Double.MAX_VALUE);
         if (path == null) {
             return Result.fail(Component.translatable(PREFIX + "destination.unreachable", target.name));
         }
+        // 快照运行时状态：startNavigation 失败时回滚时刻表（正常情况下 path 非空不会失败）。
+        CompoundTag snapshot = train.runtime.write(registries);
+        train.runtime.discardSchedule();
+        DirectDispatchTracker.markCleared(train);
         train.runtime.paused = false;
         if (train.navigation.startNavigation(path) < 0) {
+            train.runtime.read(registries, snapshot);
+            CreateTrainsScheduling.LOGGER.warn(
+                    "[CTS] exact dispatch navigation failed; restored previous schedule for train {}",
+                    train.name == null ? train.id : train.name.getString());
             return Result.fail(Component.translatable(PREFIX + "destination.start_failed", target.name));
         }
         DirectDispatchTracker.mark(train);

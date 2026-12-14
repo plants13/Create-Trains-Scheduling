@@ -23,9 +23,6 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
  */
 public final class SignalOverrideManager {
 
-    /** 时间制默认时长：60 秒（仅作兜底，实际以配置为准）。 */
-    public static final int DEFAULT_DURATION_TICKS = 20 * 60;
-
     /** 正在被 Navigation#tick 处理的列车（mixin 用）。 */
     public static final ThreadLocal<Train> TICKING = new ThreadLocal<>();
 
@@ -58,13 +55,6 @@ public final class SignalOverrideManager {
             return;
         }
         NEXT_SIGNAL.remove(train.id);
-    }
-
-    public static void revoke(UUID trainId) {
-        if (trainId != null) {
-            TIMED.remove(trainId);
-            NEXT_SIGNAL.remove(trainId);
-        }
     }
 
     public static void clearAll() {
