@@ -42,16 +42,5 @@ repo/
 ### Local developer notes (machine-specific, never committed) ###
 *.local.md
 
-
-# 本地交接文档，不公开
-HANDOFF.md
-HANDOFF.local.md
-
-# 本地待办/开发笔记，不公开
-TODO.md
-
-# 本地工具脚本（不公开）
-tools/
-
-# 本地安全审查报告（不公开）
+# 历史私有安全审查报告（0.0.9 时点，含已修复问题的利用细节）；仍存在的已接受风险摘要见 SECURITY.md
 docs/SECURITY_AUDIT.md

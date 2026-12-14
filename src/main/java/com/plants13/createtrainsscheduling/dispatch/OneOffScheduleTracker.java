@@ -14,6 +14,7 @@ import com.simibubi.create.Create;
 import com.simibubi.create.content.trains.entity.Train;
 
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.saveddata.SavedData;
 
 /**
  * 一次性路线（one-off route）的完成追踪与清理。
@@ -38,13 +39,41 @@ public final class OneOffScheduleTracker {
     private static final Set<UUID> ACTIVE = ConcurrentHashMap.newKeySet();
     private static final Map<UUID, Long> COMPLETED_AT = new ConcurrentHashMap<>();
 
+    /** 世界存档里的持久化副本；服务器启动时绑定（见 {@link #bind}）。 */
+    private static volatile OneOffScheduleData data;
+
     private OneOffScheduleTracker() {}
+
+    /**
+     * 服务器启动时从世界存档恢复追踪记录（审查 P2-2）。
+     *
+     * <p>没有这一步的话，重启前已下发的一次性路线会变成"没人清理"的自动时刻表：跑完后
+     * {@code paused=true, completed=true} 一直留在车上。
+     */
+    public static void bind(MinecraftServer server) {
+        ACTIVE.clear();
+        COMPLETED_AT.clear();
+        data = null;
+        if (server == null || server.overworld() == null) {
+            return;
+        }
+        OneOffScheduleData loaded = server.overworld()
+                .getDataStorage()
+                .computeIfAbsent(new SavedData.Factory<>(OneOffScheduleData::create, OneOffScheduleData::load, null),
+                        OneOffScheduleData.DATA_NAME);
+        data = loaded;
+        ACTIVE.addAll(loaded.active());
+    }
 
     /** 记录一条我们下发的一次性路线。 */
     public static void markDispatched(Train train) {
         if (train != null) {
             ACTIVE.add(train.id);
             COMPLETED_AT.remove(train.id);
+            OneOffScheduleData store = data;
+            if (store != null) {
+                store.add(train.id);
+            }
         }
     }
 
@@ -53,11 +82,11 @@ public final class OneOffScheduleTracker {
         if (train != null) {
             ACTIVE.remove(train.id);
             COMPLETED_AT.remove(train.id);
+            OneOffScheduleData store = data;
+            if (store != null) {
+                store.remove(train.id);
+            }
         }
-    }
-
-    public static boolean isTracked(Train train) {
-        return train != null && ACTIVE.contains(train.id);
     }
 
     /** 每个服务端 tick 调用：完成即清理（优先让 SnR 处理）。 */
@@ -108,12 +137,17 @@ public final class OneOffScheduleTracker {
     private static void forget(Iterator<UUID> iterator, UUID id) {
         iterator.remove();
         COMPLETED_AT.remove(id);
+        OneOffScheduleData store = data;
+        if (store != null) {
+            store.remove(id);
+        }
     }
 
     /** 服务器停止时清空跟踪状态。 */
     public static void clear() {
         ACTIVE.clear();
         COMPLETED_AT.clear();
+        data = null;
     }
 
     private static String trainName(Train train, UUID id) {

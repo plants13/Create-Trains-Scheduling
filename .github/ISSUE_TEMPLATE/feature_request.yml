@@ -1,0 +1,72 @@
+name: Feature request
+description: Suggest a new feature or improvement for Create Trains Scheduling.
+title: "[Feature]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement! Please describe the problem you want solved before the solution — it helps us judge whether the feature fits the mod and how it should behave.
+
+        Before posting, check whether the idea is already covered by an existing issue or by the documented non-goals in the [Security Policy](https://github.com/plants13/Create-Trains-Scheduling/blob/main/SECURITY.md) (for example, station door radius is intentionally not permission-gated, and override is intentionally without an occupancy interlock).
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / use case
+      description: What are you trying to do, and what is missing or awkward today? Describe the situation on your server or in your world.
+      placeholder: "When I ..., I want to ... but currently ..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Proposed solution
+      description: What should the mod do? Include commands, menu items, permissions, config or UI details if you have a concrete idea.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds you use today, or other designs you considered.
+    validations:
+      required: false
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area(s) this relates to
+      description: Optional — pick one or more.
+      multiple: true
+      options:
+        - Map overlay / dispatch menu (Xaero, JourneyMap)
+        - Dispatch and routes
+        - Permissions and commands
+        - Schedules and wait conditions
+        - Departure countdown and display sources
+        - Station doors / door radius
+        - Clipboard and schedule editor
+        - ComputerCraft bridge
+        - Compatibility (Create, CRN, Steam 'n' Rails, ...)
+        - Documentation and tooling
+        - Other
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Screenshots, mock-ups, links, related issues, or which versions you are running (mod, Minecraft, NeoForge, Create, CRN, map mods).
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and did not find this request already.
+          required: true
+        - label: I understand this is a small, beta-stage project and that not every request can be implemented.
+          required: true
+        - label: I am willing to help test or contribute this feature (optional).
+          required: false

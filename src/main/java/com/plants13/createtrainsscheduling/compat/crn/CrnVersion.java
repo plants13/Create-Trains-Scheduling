@@ -56,6 +56,8 @@ public final class CrnVersion {
                     return toVersion(parts[i]);
                 }
             }
+            // 旧写法但缺 CRN 段：不能退回把第一段（MC 版本）当成 CRN 版本，否则 1.21.1 会被误判为"已修复"
+            return Optional.empty();
         }
         // 新写法（或纯版本号）：第一个三段号就是 CRN 版本
         for (String part : parts) {

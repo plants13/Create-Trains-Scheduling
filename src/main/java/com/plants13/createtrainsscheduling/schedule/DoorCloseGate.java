@@ -2,9 +2,9 @@
 
 package com.plants13.createtrainsscheduling.schedule;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 import com.simibubi.create.content.trains.entity.Train;
 
@@ -28,7 +28,8 @@ public final class DoorCloseGate {
     /** 防御性上限：列车被移除时条目可能残留，超过这个量直接整体清空。 */
     private static final int MAX_ENTRIES = 512;
 
-    private static final Map<UUID, Long> HOLD_UNTIL = new HashMap<>();
+    // 条件求值在服务端主线程，但 shouldOpenAt 也可能被渲染/客户端侧调用，用并发容器避免竞态（审查 P2-2）。
+    private static final Map<UUID, Long> HOLD_UNTIL = new ConcurrentHashMap<>();
 
     private DoorCloseGate() {}
 

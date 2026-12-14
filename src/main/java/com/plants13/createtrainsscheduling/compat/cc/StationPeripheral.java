@@ -89,6 +89,11 @@ public final class StationPeripheral implements IPeripheral {
                 .orElse(false);
         TrackGraph graph = includeOtherNetworks ? null : stationGraph();
         List<Object> result = new ArrayList<>();
+        if (!includeOtherNetworks && graph == null) {
+            // 车站尚未成形：本站所属轨道网络未知。不能把 graph==null 当成"不过滤"而退回全服列车
+            // （审查 P2-2）；需要全服列表时请显式传 true。
+            return result;
+        }
         for (Train train : Create.RAILWAYS.trains.values()) {
             if (graph != null && train.graph != graph) {
                 continue;
@@ -142,7 +147,7 @@ public final class StationPeripheral implements IPeripheral {
         }
     }
 
-    /** 本站所在的轨道网络；车站未成形时返回 null（此时 getTrains() 返回全部列车）。 */
+    /** 本站所在的轨道网络；车站未成形时返回 null（此时 getTrains() 返回空列表）。 */
     private TrackGraph stationGraph() {
         GlobalStation station = station();
         if (station == null) {

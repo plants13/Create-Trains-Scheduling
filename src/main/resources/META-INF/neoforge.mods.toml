@@ -17,7 +17,7 @@ issueTrackerURL="https://github.com/plants13/Create-Trains-Scheduling/issues"
 [[dependencies.${mod_id}]]
 modId="neoforge"
 type="required"
-versionRange="[${neo_version},)"
+versionRange="${neo_version_range}"
 ordering="NONE"
 side="BOTH"
 
@@ -28,14 +28,20 @@ versionRange="${minecraft_version_range}"
 ordering="NONE"
 side="BOTH"
 
+# 依赖范围 = 实际测试过的组合，并收紧到下一个 minor（审查 P1-5）：
+# 这些 mod 的内部实现/Create 的 mixin 目标是版本敏感的，超出测试范围请先复测再放宽。
 [[dependencies.${mod_id}]]
 modId="create"
 type="required"
-versionRange="[6.0.10,)"
+versionRange="[6.0.10,6.1)"
 ordering="AFTER"
 side="BOTH"
 
-# Create Railways Navigator 是硬依赖：铁路主题服务器基本必装，我们复用它的旅程/时刻/延误数据
+# Create Railways Navigator 是硬依赖：铁路主题服务器基本必装，我们复用它的旅程/时刻/延误数据。
+# 已测试：0.10.0-C6（旧写法 1.21.1-beta-0.10.0-C6）与 0.10.1-beta（新写法 0.10.1-beta+mc1.21.1），CI 两种组合都跑。
+# ⚠️ 这里**不能**写数字上界：CRN 在 0.10.1 换过版本号方案，旧版 "1.21.1-beta-0.10.0-C6" 以 MC 版本号开头，
+# 按 Maven 语义比任何 0.10.x / 0.11 都"大"，写成 [0.10.0-C6,0.11) 会直接拒绝 0.10.0。
+# 行为上的版本门控由 CrnVersion 负责（≥0.10.1 停用本站 FIFO 补偿）；超出已测试范围请先复测。
 [[dependencies.${mod_id}]]
 modId="createrailwaysnavigator"
 type="required"
@@ -50,17 +56,18 @@ config="create_trains_scheduling.mixins.json"
 config="create_trains_scheduling.xaero.mixins.json"
 
 # 可选客户端集成：Xaero 世界地图 / JourneyMap（未安装时对应叠加层不加载）
+# 同样只声明实际测试过的版本区间（Xaero 用字符串 mixin target，内部字段变动风险最高）。
 [[dependencies.${mod_id}]]
 modId="xaeroworldmap"
 type="optional"
-versionRange="[1,)"
+versionRange="[1.45.0,1.46)"
 ordering="NONE"
 side="CLIENT"
 
 [[dependencies.${mod_id}]]
 modId="journeymap"
 type="optional"
-versionRange="[1,)"
+versionRange="[6.0.9,6.1)"
 ordering="NONE"
 side="CLIENT"
 

@@ -77,8 +77,11 @@ public class CreateTrainsScheduling {
      * 开发期自检钩子（通过 JVM 系统属性开启，正常游戏不会执行）：
      *
      * <ul>
-     *   <li>{@code -Dcts.selftest=true}：跑一次 JSON &lt;-&gt; Schedule 往返校验</li>
-     *   <li>{@code -Dcts.verifyMixin=true}：强制加载 Navigation 类，验证信号 mixin 注入点是否匹配</li>
+     *   <li>{@code -Dcts.selftest=true}：启动早期跑 CRN 版本解析自检；JSON 往返 + 校验器自检在
+     *       {@code runData}（GatherDataEvent，条件类型已注册）里跑</li>
+     *   <li>{@code -Dcts.verifyMixin=true}：强制加载全部<b>服务端可加载</b>的 mixin 目标类，
+     *       让注入点不匹配在启动阶段就暴露（{@code defaultRequire=1}）。客户端专用的
+     *       {@code StationScreen} / Xaero {@code GuiMap} 目标无法在 data run 里验证。</li>
      * </ul>
      */
     private void runStartupSelfChecks() {
@@ -87,7 +90,9 @@ public class CreateTrainsScheduling {
                     "com.simibubi.create.content.trains.entity.Train",
                     "com.simibubi.create.content.trains.entity.Navigation",
                     "com.simibubi.create.content.trains.signal.SignalBoundary",
-                    "com.simibubi.create.content.trains.signal.SignalEdgeGroup"}) {
+                    "com.simibubi.create.content.trains.signal.SignalEdgeGroup",
+                    "com.simibubi.create.content.trains.schedule.ScheduleRuntime",
+                    "com.simibubi.create.content.decoration.slidingDoor.SlidingDoorMovementBehaviour"}) {
                 try {
                     Class<?> loaded = Class.forName(className);
                     LOGGER.info("[CTS] forced load of {} succeeded (mixin pipeline ran)", loaded.getName());
@@ -97,15 +102,21 @@ public class CreateTrainsScheduling {
             }
         }
         if (Boolean.getBoolean("cts.selftest")) {
-            ScheduleSelfTest.run(null);
+            // 注意：这里还在 mod 构造阶段，Create 的条件类型表与 door_close_delay 都还没登记
+            // （commonSetup / GatherDataEvent 之后才齐全），所以只跑不依赖登记表的 CRN 版本解析自检。
+            // JSON 往返与校验器自检在 gatherData 里跑（那时条件类型已注册）——见 {@link #gatherData}。
             com.plants13.createtrainsscheduling.compat.crn.CrnVersion.selfTest();
         }
     }
 
     private void gatherData(final GatherDataEvent event) {
-        // 开发期自检：只在 runData 里执行，验证 JSON <-> Schedule 往返无损
-        event.getLookupProvider().thenAccept(ScheduleSelfTest::run);
-        // 版本号解析自检不需要 registry，直接在这里跑（CI 依赖它的 PASS 行）
+        // 开发期自检：只在 runData 里执行，验证 JSON <-> Schedule 往返无损 + 校验器。
+        // 必须在这里跑而不是 mod 构造阶段：此时 commonSetup 已登记 door_close_delay 条件类型。
+        // lookupProvider 在事件触发时可能尚未完成，用 getNow 尽力取；本自检样例不依赖动态注册表，
+        // 取不到（null）也能完成往返比较。
+        ScheduleSelfTest.run(event.getLookupProvider()
+                .getNow(null));
+        // 版本号解析自检不需要 registry（CI 依赖它的 PASS 行）
         com.plants13.createtrainsscheduling.compat.crn.CrnVersion.selfTest();
     }
 
@@ -114,20 +125,28 @@ public class CreateTrainsScheduling {
         if (DEPARTURE_COUNTDOWN != null) {
             DisplaySource.BY_BLOCK.add(AllBlocks.TRACK_STATION.get(), DEPARTURE_COUNTDOWN.get());
         }
-        registerScheduleConditions();
+        ensureScheduleConditionsRegistered();
         LOGGER.info("Railway manager: {}", Create.RAILWAYS);
     }
 
     /**
-     * 把自定义等待条件挂进 Create 的类型表。
+     * 把自定义等待条件挂进 Create 的类型表（幂等）。
      *
      * <p>{@code Schedule.CONDITION_TYPES} 是公开的可变列表（Create 自己的 registerCondition 是私有的），
      * CRN 等模组也是直接往里加。必须等到 common setup：更早时 Create 的类还没初始化完。
+     *
+     * <p>自检（{@code runData}）里 common setup 不一定会被派发，所以 {@link ScheduleSelfTest} 也会调用本方法；
+     * 重复调用不会重复登记。
      */
-    private static void registerScheduleConditions() {
+    public static void ensureScheduleConditionsRegistered() {
         if (!StartupConfig.registerDoorCloseCondition()) {
             LOGGER.info("[CTS] schedule condition {} not registered (startup config)", DoorCloseDelayCondition.ID);
             return;
+        }
+        for (Pair<ResourceLocation, Supplier<? extends ScheduleWaitCondition>> existing : Schedule.CONDITION_TYPES) {
+            if (DoorCloseDelayCondition.ID.equals(existing.getFirst())) {
+                return;
+            }
         }
         Pair<ResourceLocation, Supplier<? extends ScheduleWaitCondition>> condition =
                 Pair.of(DoorCloseDelayCondition.ID, DoorCloseDelayCondition::new);

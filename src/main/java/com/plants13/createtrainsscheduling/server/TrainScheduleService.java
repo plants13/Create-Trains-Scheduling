@@ -44,14 +44,15 @@ public final class TrainScheduleService {
     private TrainScheduleService() {}
 
     public static void handleAction(ServerPlayer player, UUID trainId, int action) {
-        Train train = Create.RAILWAYS.trains.get(trainId);
-        if (train == null) {
-            fail(player, Component.translatable("create_trains_scheduling.train_schedule.no_train"));
-            return;
-        }
+        // 先查权限再查列车：避免无权限玩家通过返回消息探测某列 UUID 是否存在（审查 P2-2）。
         if (!PermissionManager.has(player, ModPermission.SCHEDULE)) {
             fail(player, Component.translatable("create_trains_scheduling.network.no_permission",
                     ModPermission.SCHEDULE.id()));
+            return;
+        }
+        Train train = Create.RAILWAYS.trains.get(trainId);
+        if (train == null) {
+            fail(player, Component.translatable("create_trains_scheduling.train_schedule.no_train"));
             return;
         }
         if (!EXCHANGE.tryBegin(player)) {
@@ -183,6 +184,13 @@ public final class TrainScheduleService {
             fail(player, Component.translatable("create_trains_scheduling.command.writesch.invalid_json"));
         }
         return true;
+    }
+
+    /** 玩家退出时清掉他的待处理 token 与冷却记录。 */
+    public static void clearExchangeFor(ServerPlayer player) {
+        if (player != null) {
+            EXCHANGE.forget(player.getUUID());
+        }
     }
 
     /** 服务器停止时清空待处理 token 与冷却记录。 */

@@ -15,7 +15,8 @@ import com.plants13.createtrainsscheduling.compat.crn.CrnVersion;
 import net.neoforged.fml.loading.LoadingModList;
 
 /**
- * 条件化 mixin：Xaero 相关注入只在装了 Xaero 世界地图时应用；临时诊断 mixin 只在显式开启调试时应用。
+ * 条件化 mixin：Xaero 相关注入只在装了 Xaero 世界地图时应用；CRN 0.10 的两个 FIFO 补偿 mixin
+ * 只在 CRN &lt; 0.10.1（或版本号无法解析）时应用。
  *
  * <p>⚠️ 必须用 {@link LoadingModList} 而不是 {@code ModList}：mixin 在类加载早期执行，
  * 那时 {@code ModList} 尚未就绪（会返回 null），但 {@code LoadingModList} 已经可用。
@@ -28,11 +29,6 @@ public class CtsMixinPlugin implements IMixinConfigPlugin {
 
     private static final String XAERO_PACKAGE = "com.plants13.createtrainsscheduling.mixin.xaero";
     private static final String XAERO_MOD_ID = "xaeroworldmap";
-
-    private static final String DEBUG_SEPARATION_MIXIN =
-            "com.plants13.createtrainsscheduling.mixin.TrainSeparationHoldDebugMixin";
-    /** 加 {@code -Dcts.debugSeparation=true} 才启用扣车诊断日志 mixin（还要打开 debugLogging 配置）。 */
-    private static final String DEBUG_SEPARATION_PROPERTY = "cts.debugSeparation";
 
     private static final String CRN_MOD_ID = "createrailwaysnavigator";
 
@@ -97,9 +93,6 @@ public class CtsMixinPlugin implements IMixinConfigPlugin {
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.startsWith(XAERO_PACKAGE)) {
             return isXaeroLoaded();
-        }
-        if (DEBUG_SEPARATION_MIXIN.equals(mixinClassName)) {
-            return Boolean.getBoolean(DEBUG_SEPARATION_PROPERTY);
         }
         if (SEPARATION_WORKAROUND_MIXINS.contains(mixinClassName)) {
             return isCrnSeparationWorkaroundNeeded();

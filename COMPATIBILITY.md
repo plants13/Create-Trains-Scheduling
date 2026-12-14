@@ -21,6 +21,10 @@ registry entry that clients without this mod — or with an older version of it 
 Since 0.0.10 the server can skip that registration with the startup config
 `registerDepartureCountdown = false` (see below). 0.0.8 – 0.0.9b always register the entry.
 
+0.1.0 adds one more optional **server → client** channel (`server_capabilities`, the capability handshake).
+It does not change the join rules: older clients simply never receive it, and 0.1.0 servers do not send it
+to them. No new client → server payloads were added in 0.1.0.
+
 | Server version | Client without this mod | Client with an older mod version |
 | --- | --- | --- |
 | 0.0.1 – 0.0.7 | can join; map UI, clipboard editor and display features are unavailable | see matrix below |
@@ -44,6 +48,7 @@ Several releases share the same network protocol. They are grouped in the matrix
 | P4 | 0.0.6 | Superset of P3: adds optional clipboard/editor channels. |
 | P5 | 0.0.7 | Superset of P4: adds the optional GUI train-schedule action channel. |
 | P6 | 0.0.8, 0.0.8a, 0.0.9, 0.0.9a, 0.0.9b, 0.0.10, 0.0.10a, 0.0.11, 0.0.12 | Same wire protocol as P5, but adds a **synced** `create:display_source` registry entry. 0.0.9 adds optional station-door-radius channels and server-side separation queue behaviour. 0.0.10 adds no channels; it adds the startup config that can skip the synced entry. 0.0.10a is a fix-only build with no wire or registry change. 0.0.11 adds no channels or registry entries; the route payload gains an upper bound of 512 stations (same wire format), and the audit log, station search and copy-UUID are client/server-local. 0.0.12 adds a schedule condition type id (`door_close_delay`, skip it with `registerDoorCloseCondition`); it is a static type-list entry rather than a synced registry entry, but **schedules that use it cannot be read by 0.0.11 or older**. It also stops applying the station-FIFO workarounds on CRN 0.10.1+. |
+| P7 | 0.1.0-beta | Superset of P6: adds one optional **server → client** `server_capabilities` payload (mod version, protocol version, whether `door_close_delay` / the departure countdown source are enabled). No new client → server payloads and no new synced registry entries. The clipboard allow/deny prompt and the "server may be old" notice are local client behaviour; the "old client" notice is a plain chat message, not a new protocol requirement. |
 
 ## Matrix
 
@@ -72,6 +77,28 @@ them (see [Client mod requirement](#client-mod-requirement)).
 identical and 0.0.9's new channels are optional. The separation queue (DQ) needs a 0.0.9+ server; the door
 radius setting (DR) needs a 0.0.9+ server to apply and 0.0.9+ on both sides to configure.
 
+### 0.0.11 and newer
+
+| Client ↓ / Server → | 0.0.11 | 0.0.12 | 0.1.0-beta |
+| --- | --- | --- | --- |
+| **0.0.11** | ✅ | ⚠️ DC | ⚠️ DC § |
+| **0.0.12** | ✅ | ✅ | ✅ § |
+| **0.1.0-beta** | ✅ ‡ | ✅ ‡ | ✅ |
+
+§ A 0.1.0-beta server with `registerDoorCloseCondition = true` (the default) sends a one-time chat notice to
+clients older than 0.1.0, because those clients cannot read the new condition. No feature is lost beyond the
+ones already listed in the cell. With `registerDoorCloseCondition = false` the notice is not sent.
+
+‡ A 0.1.0-beta client joining a server without the capability handshake (0.0.12 or older, or a server
+without this mod) shows a one-time chat notice that the server may be old. All features that both sides
+support still work.
+
+Rows and columns for 0.0.8 – 0.0.10a are omitted from this table; they join 0.0.11, 0.0.12 and 0.1.0-beta in
+both directions under the same rule as before (the server registers the synced display source by default, or
+a 0.0.10+ server sets `registerDepartureCountdown = false`). Features introduced after that client/version
+(audit log, station search, door-close condition, clipboard confirmation) stay unavailable to it; using
+`door_close_delay` in schedules additionally needs both sides ≥ 0.0.12.
+
 Feature codes:
 
 | Code | Feature | Requires |
@@ -87,6 +114,10 @@ Feature codes:
 | PERM | Per-feature permissions (`/cts perm`) | client ≥ 0.0.2 and server ≥ 0.0.2 |
 | INT | Manual schedule interrupt / resume | client ≥ 0.0.2 and server ≥ 0.0.2 |
 | CC | `cts_station` ComputerCraft peripheral | server ≥ 0.0.4 (not part of the login handshake) |
+| DC | Door Close Delay departure condition (`door_close_delay`) | client ≥ 0.0.12 and server ≥ 0.0.12, both with `registerDoorCloseCondition = true` (default); schedules that use it cannot be read otherwise |
+| CS | Clipboard allow/deny confirmation before the server reads or writes the clipboard | client ≥ 0.1.0 (local client behaviour; older clients read/write without asking; works against any server version) |
+| OL | One-time chat notice to pre-0.1.0 mod clients that the server enables the door-close condition | server ≥ 0.1.0 with `registerDoorCloseCondition = true` (the client must still have the old clipboard channel, i.e. be 0.0.6+) |
+| OS | One-time chat notice to a 0.1.0+ client that the server may be old (no capability handshake received) | client ≥ 0.1.0, server < 0.1.0 or without this mod |
 
 ## Why some pairs cannot join
 
@@ -104,11 +135,24 @@ Feature codes:
 - **0.0.8+ client ↔ any older server**: can join. The server's registry simply lacks the newer entry, so the
   client keeps it locally and everything else works (DCD unavailable; DQ and DR additionally unavailable
   below 0.0.9).
+- **0.1.0-beta ↔ 0.0.8 – 0.0.12**: join OK in both directions (subject to the display-source rule above).
+  0.1.0 only adds an optional server → client capability payload; older clients never receive it and 0.1.0
+  servers do not send it to them. No new client → server payloads exist, so a 0.1.0 client can talk to
+  older servers.
 
 ## Recommendations
 
-- Run the **same version on client and server**. Mixed pairs work up to 0.0.7 but with feature gaps;
+- Run the **same version on client and server**, preferably **0.1.0-beta on both sides**: older clients
+  read/write the clipboard without asking, and only 0.1.0-beta has the capability notices, the expanded
+  tests and the other 0.1.0 fixes. Mixed pairs work up to 0.0.7 but with feature gaps;
   **0.0.8+ servers require 0.0.8+ clients** unless the server is 0.0.10+ and disables the display source.
+- If any schedule uses the `door_close_delay` condition, keep **both sides at 0.0.12 or newer** with
+  `registerDoorCloseCondition = true` (the default) on both. A 0.0.11-or-older client cannot read those
+  schedules, and a side that disables the condition cannot read them either. Either side running 0.0.12
+  or older will not show the capability notices.
+- A 0.1.0-beta client against a 0.0.12-or-older server is supported but shows a one-time
+  "server may be old" notice; a 0.0.12-or-older client against a 0.1.0-beta server works and may see the
+  one-time "old client" notice when the server enables the door-close condition.
 - Servers on 0.0.8 – 0.0.9b cannot accept unmodded clients. If a server must stay vanilla-client friendly,
   upgrade to 0.0.10+ and set `registerDepartureCountdown = false` in
   `config/create_trains_scheduling-startup.toml`, then restart.

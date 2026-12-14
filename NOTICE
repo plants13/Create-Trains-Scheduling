@@ -22,7 +22,9 @@ jar. No source code from them has been copied into this project.
   API (dynamic linking only).
 
 - DragonLib
-  Required by Create Railways Navigator. See its own project for licensing.
+  https://github.com/MisterJulsen/MC-DragonLib2
+  GNU General Public License v3.0 (as declared in its mod metadata). Required by Create Railways Navigator;
+  used at runtime only, not bundled or copied. Tested with 3.0.28 (dev) and 3.1.0-beta.2 (in-game).
 
 - Xaero's World Map
   https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map

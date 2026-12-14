@@ -1,0 +1,159 @@
+name: Bug report
+description: Report a bug or crash in Create Trains Scheduling (not a security issue).
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping test Create: Trains Scheduling! This is beta software — please back up your worlds and try the latest release before reporting.
+
+        **Do not report security vulnerabilities here.** Report them privately via the [Security Policy](https://github.com/plants13/Create-Trains-Scheduling/blob/main/SECURITY.md) (GitHub Security Advisory), not as a public issue.
+
+        Please fill in the version fields exactly as shown in your mod list or jar file name (for example `0.1.0-beta-1.21.1Neo-C6`). Reports without versions are hard to reproduce.
+  - type: input
+    id: mod-version
+    attributes:
+      label: Mod version (client)
+      description: Exact version of this mod on the client, e.g. from the mod list or the jar file name.
+      placeholder: "0.1.0-beta-1.21.1Neo-C6"
+    validations:
+      required: true
+  - type: input
+    id: mod-version-server
+    attributes:
+      label: Mod version (server), if different
+      description: Leave empty when singleplayer or when client and server use the same version.
+      placeholder: "0.1.0-beta-1.21.1Neo-C6"
+    validations:
+      required: false
+  - type: input
+    id: minecraft-version
+    attributes:
+      label: Minecraft version
+      placeholder: "1.21.1"
+    validations:
+      required: true
+  - type: input
+    id: neoforge-version
+    attributes:
+      label: NeoForge version
+      description: The NeoForge version shown in the mod list / crash report. Supported range is [21.1.219, 21.2), i.e. 21.1.219 up to 21.1.x (tested with 21.1.219 and 21.1.267).
+      placeholder: "21.1.219"
+    validations:
+      required: true
+  - type: input
+    id: create-version
+    attributes:
+      label: Create version
+      description: Create 6.0.10 or newer in the 6.0.x line is required (supported range [6.0.10, 6.1)).
+      placeholder: "6.0.10"
+    validations:
+      required: true
+  - type: input
+    id: crn-version
+    attributes:
+      label: Create Railways Navigator (CRN) and DragonLib versions
+      description: CRN is a required dependency (0.10.0-C6 or newer; tested with 0.10.0-C6 and 0.10.1-beta). DragonLib 3.0.28+ is required by CRN. The exact CRN version matters for the separation workarounds.
+      placeholder: "CRN 0.10.0-C6 / DragonLib 3.0.28"
+    validations:
+      required: true
+  - type: textarea
+    id: other-mods
+    attributes:
+      label: Other mods
+      description: List all other installed mods, especially map mods (Xaero's World Map / JourneyMap), CC:Tweaked, Steam 'n' Rails, and any performance/optimisation mods. Write "none besides the required dependencies" if that is the case.
+      placeholder: |
+        - Xaero's World Map: ...
+        - JourneyMap: ...
+        - CC:Tweaked: ...
+        - Steam 'n' Rails: ...
+        - Others: ...
+    validations:
+      required: false
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Where does this happen?
+      options:
+        - Singleplayer
+        - Multiplayer — LAN / integrated server
+        - Multiplayer — dedicated server
+        - Both singleplayer and multiplayer
+    validations:
+      required: true
+  - type: dropdown
+    id: tested-without-other-mods
+    attributes:
+      label: Have you tested without other mods?
+      description: Did you try to reproduce with only the required dependencies (Create, CRN, DragonLib, NeoForge)?
+      options:
+        - "Not yet — I have not tested without other mods"
+        - "Yes — it still happens with only the required dependencies"
+        - "Yes — the problem disappears when other mods are removed"
+        - "Not applicable — only the required dependencies are installed"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What did you do, step by step? Include the exact commands, menu clicks, station/train names and timings if relevant.
+      placeholder: |
+        1. ...
+        2. ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What did you expect to happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behaviour
+      description: What happened instead? Include any error messages or chat messages you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs and crash reports
+      description: |
+        Paste the relevant lines from `logs/latest.log`, or attach the log / crash report from `crash-reports/` by dragging the files into this box. If the issue involves permissions, override, `set_destination`, `set_route` or schedules, the relevant part of `<world>/create_trains_scheduling/audit.log` is helpful (it is partial — see SECURITY.md).
+
+        **Remove personal data** (IP addresses, tokens, private chat, etc.) before posting.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: screenshots
+    attributes:
+      label: Screenshots / videos
+      description: If the issue is visual (map overlay, menu, countdown, door behaviour), attach screenshots or a short clip. See README.md for how to support the project if you like.
+      placeholder: Drag images or videos here.
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Additional context
+      description: Anything else that may help — when it started, whether it worked on an earlier version, whether CRN/Train separation or door-close conditions are involved, etc.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and did not find a duplicate.
+          required: true
+        - label: "I am using the latest release of Create: Trains Scheduling (and can reproduce on it)."
+          required: true
+        - label: This is not a security vulnerability, or I will report it privately via SECURITY.md instead of this public issue.
+          required: true

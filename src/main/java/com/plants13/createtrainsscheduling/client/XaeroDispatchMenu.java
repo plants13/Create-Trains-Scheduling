@@ -399,6 +399,8 @@ public final class XaeroDispatchMenu {
 
     private static void sendScheduleAction(UUID id, int action) {
         if (ClientChannelCheck.canSendToServer(TrainScheduleActionPayload.TYPE)) {
+            // 玩家在菜单里主动点了导入/导出：这一次点击即视为对随后剪贴板访问的授权（P1-1）。
+            ClientClipboardConsent.grant();
             PacketDistributor.sendToServer(new TrainScheduleActionPayload(id, action));
         }
     }

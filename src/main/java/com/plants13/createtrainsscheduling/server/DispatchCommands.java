@@ -57,8 +57,11 @@ public final class DispatchCommands {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("cts")
+                // 诊断命令会写日志/跑自检：仅 OP 可用，并限频
                 .then(Commands.literal("selftest")
+                        .requires(source -> source.hasPermission(2))
                         .executes(DispatchCommands::selftest))
+                // 只读命令：任何玩家可用（既定设计），但有限频（审查 P2-2）
                 .then(Commands.literal("trains")
                         .executes(DispatchCommands::listTrains))
                 .then(Commands.literal("stations")
@@ -103,6 +106,9 @@ public final class DispatchCommands {
 
     private static int selftest(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
+        if (!allowCommand(source, "selftest")) {
+            return 0;
+        }
         ScheduleSelfTest.run(source.getServer().registryAccess());
         source.sendSuccess(() -> Component.translatable(PREFIX + "selftest.done"), true);
         return 1;
@@ -110,6 +116,9 @@ public final class DispatchCommands {
 
     private static int listTrains(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
+        if (!allowCommand(source, "trains")) {
+            return 0;
+        }
         if (Create.RAILWAYS.trains.isEmpty()) {
             source.sendSuccess(() -> Component.translatable(PREFIX + "trains.empty"), false);
             return 0;
@@ -132,6 +141,9 @@ public final class DispatchCommands {
 
     private static int listStations(CommandContext<CommandSourceStack> ctx) {
         CommandSourceStack source = ctx.getSource();
+        if (!allowCommand(source, "stations")) {
+            return 0;
+        }
         Set<String> names = new TreeSet<>();
         for (TrackGraph graph : Create.RAILWAYS.trackNetworks.values()) {
             for (GlobalStation station : graph.getPoints(EdgePointType.STATION)) {
@@ -205,12 +217,22 @@ public final class DispatchCommands {
             }
         }
 
-        Schedule schedule = RouteBuilder.oneOff(source.getServer().registryAccess(), stations);
+        // 与地图"规划进路"（DispatchService.setRoute）保持一致：装了 SnR 时中间站为途经点（通过不停车）
+        Schedule schedule = RouteBuilder.oneOff(source.getServer().registryAccess(), stations, true);
         train.runtime.setSchedule(schedule, true);
         OneOffScheduleTracker.markDispatched(train);
         source.sendSuccess(() -> Component.translatable(PREFIX + "route.success",
                 train.name.getString(), String.join(" -> ", stations)), true);
         return 1;
+    }
+
+    /** 只读命令限频；被限频时回复提示并返回 false。 */
+    private static boolean allowCommand(CommandSourceStack source, String key) {
+        if (ServerRateLimits.tryCommand(source, key)) {
+            return true;
+        }
+        source.sendFailure(Component.translatable("create_trains_scheduling.command.throttled"));
+        return false;
     }
 
     private static boolean requirePermission(CommandSourceStack source, ModPermission permission) {

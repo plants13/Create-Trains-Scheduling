@@ -74,6 +74,14 @@ public final class ClipboardExchange<T> {
         return current;
     }
 
+    /** 玩家退出时清掉他的 pending 与冷却记录（避免跨会话残留 / 内存堆积）。 */
+    public void forget(UUID player) {
+        if (player != null) {
+            pending.remove(player);
+            lastRequest.remove(player);
+        }
+    }
+
     /** 服务器停止时清空状态。 */
     public void clear() {
         pending.clear();
