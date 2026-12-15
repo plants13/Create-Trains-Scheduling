@@ -249,6 +249,7 @@ const I18N = {
     'crn.sep.station': '自定义车站过滤（留空 = 按目的地）：',
     'crn.sep.legacy': '旧字段 Value/TimeUnit 已被 Ticks 取代，仅当缺少 Ticks 时生效。',
     'cond.create:delay': '调度延迟',
+    'cond.create_trains_scheduling:door_close_delay': '关门延迟',
     'cond.create:item_threshold': '物品货物条件',
     'cond.create:fluid_threshold': '流体货物条件',
     'cond.create:idle': '装卸停止',
@@ -417,6 +418,7 @@ const I18N = {
     'crn.sep.station': 'Custom station filter (empty = destination):',
     'crn.sep.legacy': 'Legacy Value/TimeUnit are superseded by Ticks and only used when Ticks is missing.',
     'cond.create:delay': 'Scheduled Delay',
+    'cond.create_trains_scheduling:door_close_delay': 'Door Close Delay',
     'cond.create:item_threshold': 'Item Cargo Condition',
     'cond.create:fluid_threshold': 'Fluid Cargo Condition',
     'cond.create:idle': 'Cargo Inactivity',
@@ -819,6 +821,7 @@ function renderConditionFriendly(id, data) {
   switch (id) {
     case 'create:delay':
     case 'create:idle':
+    case 'create_trains_scheduling:door_close_delay':
       return renderTimedWait(data, false);
     case 'createrailwaysnavigator:dynamic_delay':
       return renderTimedWait(data, true);
@@ -851,7 +854,7 @@ const FALLBACK_INSTRUCTIONS = [
   'create:rename', 'create:throttle', 'railways:waypoint_destination'
 ];
 const FALLBACK_CONDITIONS = [
-  'create:delay', 'create:item_threshold', 'create:fluid_threshold', 'create:idle',
+  'create:delay', 'create_trains_scheduling:door_close_delay', 'create:item_threshold', 'create:fluid_threshold', 'create:idle',
   'create:time_of_day', 'create:player_count', 'create:redstone_link',
   'create:unloaded', 'create:powered'
 ];

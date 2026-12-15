@@ -45,7 +45,7 @@
 | 越红灯授权 | 下一信号授权：实际通过信号后失效；限时授权：到期失效；地图按钮与 `/cts override` 两种入口；无占用联锁时的行为符合文档（有意为之）；权限/`forceReleasePlayers` 判定 |
 | 权限（多人） | 非 OP 默认无权限且被服务端拒绝；`/cts perm grant/revoke/list`（含离线玩家名解析）与在线玩家菜单即时更新；旧 `forceReleasePlayers` 等价 `override`；`/cts selftest` 非 OP 不可用；只读命令限频提示 |
 | 剪贴板确认 | 多人游戏中 `/cts writesch`（读）、`/cts getcrn` / `/cts getsch`（写）弹 Allow/Deny；点 Deny 后无内容发送/写入且服务端 token 过期；Allow 后成功；单人游戏不弹屏；地图菜单导出/导入点击后不弹屏（一次性约 10 秒授权）；等超过 10 秒再触发的边界；≤0.0.12 旧客户端不弹屏；0.1.0 客户端 + 旧服务端的"服务端可能较旧"提示；旧客户端登录 0.1.0 服务端的提示 |
-| 时刻表编辑与校验 | `schedule-editor.html` 目录/时刻表导入导出闭环；超长 JSON、未知指令/条件 id、超条目/条件数、`§`/控制字符、非法 NBT 结构被拒绝；2 秒冷却与 15 秒 token 过期提示；导出后剪贴板内容与导入一致；列车导出/导入（继续运行 / 暂停）与 `Progress` 处理 |
+| 时刻表编辑与校验 | `schedule-editor.html` 目录/时刻表导入导出闭环；`door_close_delay` 的下拉项、中文/英文名称及友好的 Value / TimeUnit 编辑；超长 JSON、未知指令/条件 id、超条目/条件数、`§`/控制字符、非法 NBT 结构被拒绝；2 秒冷却与 15 秒 token 过期提示；导出后剪贴板内容与导入一致；列车导出/导入（继续运行 / 暂停）与 `Progress` 处理 |
 | 车站开门半径 | 车站 GUI 控件显示与 `∞`（0）；设置后重新打开 GUI、重进游戏仍保留；0–256 钳制；超半径自动门不打开、手动开关门与电梯不受影响；64 格外/未加载区块/非车站方块的请求被忽略；100 ms 节流（无权限提示，符合设计） |
 | ComputerCraft 外设 | 安装 CC:T 后 `peripheral.find("cts_station")`：`getTrains()`（本站轨道网络；车站未成形时为空）、`getTrains(true)`、`getTrain`（车名/UUID/重名返回 nil）、`getCircuit`、`getVersion` 及字段 |
 | 审计日志 | 各已覆盖动作写入 `<world>/create_trains_scheduling/audit.log`、JSON 可解析、`ok`/`detail` 正确；未覆盖动作（`/cts route`、权限变更、开门半径、导入导出等）确实**不**写入（当前已知缺口，不是回归） |
