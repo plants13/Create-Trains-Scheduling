@@ -668,7 +668,7 @@ ID 均为 `create_trains_scheduling:<name>`。全部在 `DispatchNetwork.registe
 - **新的地图菜单项**：`XaeroDispatchMenu.buildItems` + 权限灰显 + `PermissionCache`；需要新状态时扩展 `TrainStatusPayload`（注意协议兼容）或新增可选 payload。
 - **新的时刻表条件**：`schedule/condition/` + 注册进 `Schedule.CONDITION_TYPES` + 语言键 + 兼容性/开关决策（参考 `DoorCloseDelayCondition`）。
 - **新的显示源**：只能加在既有显示源机制上；若新增同步注册表条目，必须先加启动配置开关，否则旧客户端无法进服（参考倒计时显示源）。
-- **新的 payload**：`network/XxxPayload` + `DispatchNetwork.register` + 通道检查 + 服务端校验 + 客户端缓存清理 + 协议兼容文档（见 [CONTRIBUTING.md](../CONTRIBUTING.md) §7）。
+- **新的 payload**：`network/XxxPayload` + `DispatchNetwork.register` + 通道检查 + 服务端校验 + 客户端缓存清理 + 协议兼容文档（见 [CONTRIBUTING.md](../CONTRIBUTING.md) §5）。
 - **新的持久化**：优先 `SavedData`（在 overworld `DataStorage`），在 `ServerStartedEvent` 绑定 / `ServerStoppedEvent` 清理；不要为简单状态新增注册表。
 - **新的兼容层**：CRN 相关放 `compat/crn/`；软依赖检测放 `compat/<name>/`，用 `ModList.isLoaded`，不要从共享类引用可选模组类。
 - **新的 mixin**：按 [CONTRIBUTING.md](../CONTRIBUTING.md) §5 的步骤与安全规则，并更新本文 §12。

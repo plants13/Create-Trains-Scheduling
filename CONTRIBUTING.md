@@ -90,7 +90,7 @@
 - `ClientClipboardConsentTest`（4 个用例）：菜单点击后一次性授权窗口（约 10 秒、消费一次、清理）。
 
 CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew build` 时也会运行单元测试。新增纯逻辑（校验器、解析器、编解码、路径/限制计算等）
-时请同时补单元测试。需要注册表、世界或客户端的逻辑不属于单元测试范围，请写入手工冒烟清单（[docs/TESTING.md](docs/TESTING.md)）并在 PR 中说明验证方式。
+时请同时补单元测试。需要注册表、世界或客户端的逻辑不属于单元测试范围，请在 PR 中说明验证方式，并在发布前按 [release smoke-test 模板](.github/ISSUE_TEMPLATE/release_smoke_test.md) 与 [docs/TESTING.md](docs/TESTING.md) §2 手工验证。
 
 ### 2.4 本地运行
 
@@ -135,6 +135,7 @@ CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew bui
     只做运行时集成（mixin / 官方 API），**不打包、不复制其类**；CC:Tweaked 仅编译期依赖其公开外设 API；
     SnR 仅在运行时通过指令 id 检测，不导入任何类。
   - 新增第三方组件时同步更新 [NOTICE](NOTICE)。
+- **不打包第三方 jar**：包括 CRN 的 GPLv3 运行时依赖 DragonLib；它们由玩家自行安装，本模组只发布自己的代码与资源。
 
 ### 4.2 不新增方块与物品
 
@@ -152,8 +153,8 @@ CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew bui
 - payload handler 内用 `context.enqueueWork(...)` 切回主线程，再做权限、参数、状态校验。
 - **服务端权威**：客户端只发意图；所有权限、列车/站点存在性、数量上限、大小限制都在服务端重新校验。
   客户端缓存（`PermissionCache`、`TrainStatusCache`、`CircuitInfoCache`）只用于显示/灰显，不能作为安全依据。
-- 修改已有 payload 的字段/顺序/语义属于**协议破坏性变更**：必须同步更新
-  [COMPATIBILITY.md](COMPATIBILITY.md) / [COMPATIBILITY_ZH.md](COMPATIBILITY_ZH.md)（协议组、矩阵、功能码）并在发布说明中写清。
+- **已有 payload 的编解码不要改**：旧客户端会按旧布局解码，会直接解不动。确需修改字段、顺序或语义时，按**协议破坏性变更**处理：
+  同步更新 [COMPATIBILITY.md](COMPATIBILITY.md) / [COMPATIBILITY_ZH.md](COMPATIBILITY_ZH.md)（协议组、矩阵、功能码），并考虑对应的能力握手，在发布说明中写清。
 - 客户端收到的服务端数据同样要防御：剪贴板读写必须走确认流程（`ClientClipboardConsent` / `ClientScheduleEditorHandler`），
   **不要**在新增的服务端请求里绕过确认直接访问剪贴板，也不要把服务端下发的文本当命令执行。
 
@@ -184,6 +185,7 @@ CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew bui
   `ScreenWidgetAccessor`），需要把值传给共享层时用普通参数（见 `XaeroOverlay.render`）。
 - `ThreadLocal` 之类的上下文必须 `try/finally` 清理（见 `NavigationTickMixin`）。
 - 注入只做最小收窄/消费：例如门相关 mixin 只在 `shouldOpenAt` 返回 `true` 时把它收窄为 `false`，不改变其它逻辑。
+- 不要长期保留临时诊断 mixin 或开关；需要排查时另开分支。
 
 ### 4.6 日志与国际化
 
@@ -222,73 +224,15 @@ CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew bui
   修改数据后调用 `setDirty()`。
 - 新增按世界持久化的数据时，在 `ServerStartedEvent` 绑定/恢复，在 `ServerStoppedEvent` 解除引用（参考 `OneOffScheduleTracker.bind`）。
 
-## 5. 如何安全地新增一个 mixin
+## 5. 扩展指引（mixin / 时刻表条件 / payload）
 
-1. **确认目标与版本**：目标属于 Create 还是 CRN？CRN 目标必须满足 §4.4 的边界；查阅目标 jar / 反编译确认方法签名与描述符
-   （`@Inject` 的 `method` 是完整描述符，改名/改签名会直接导致注入失败）。
-2. **选注入点**：优先方法 HEAD/RETURN；避免重定向 lambda 内调用；用 `@WrapMethod` 时保证 `try/finally` 清理。
-3. **新建类**：放在 `mixin/`（CRN/Create 通用目标）或 `mixin/xaero/`（Xaero，仅客户端）。
-   `@Mixin(value = Target.class, remap = false)`（Create/CRN 方法名不参与混淆时用 `remap = false`；
-   如目标为 MC 类需按现有写法处理）。
-4. **写 `require`**：功能注入 `require = 1`；软集成注入允许 `require = 0` 并捕获异常降级。
-5. **注册**：把类名加入 `src/main/resources/create_trains_scheduling.mixins.json` 的 `mixins` / `client` / `server` 数组，
-   或 Xaero 的 `create_trains_scheduling.xaero.mixins.json` 的 `client`。写错数组（如客户端专用放进 `mixins`）会在专用服务端崩。
-6. **按需条件化**：在 `CtsMixinPlugin.shouldApplyMixin` 里按 `LoadingModList`（模组是否加载）或版本（`CrnVersion.hasSeparationFifo`）
-   决定是否应用；**不要**读配置对象。需要调试开关时用 JVM 系统属性（并记得在文档里写明）。
-7. **访问私有成员**：用 `@Accessor` / `@Invoker` 接口或 `@Shadow`；普通类需要数据时由 mixin 以参数传入。
-8. **验证**：
-   - `./gradlew runData`：检查没有 `InjectionError` / `Mixin apply failed`；
-   - 注意 `-Dcts.verifyMixin=true` 只强制加载 6 个服务端可加载的 Create 类（`Train`、`Navigation`、`SignalBoundary`、`SignalEdgeGroup`、
-     `ScheduleRuntime`、`SlidingDoorMovementBehaviour`），**不会**覆盖客户端专用的 `StationScreen` / 访问器、Xaero `GuiMap`，也不会在没有启用补偿的 CRN 版本下加载
-     `TrainSeparationCondition`；CRN 目标的门控另见下文 `-Pcrn_version` 的验证；
-   - 其它目标必须在 `runClient` / `runServer` 中实际触发对应功能，并查看日志；
-   - CRN 目标的门控可用 `./gradlew runData -Pcrn_version=rlsRwxq3`（0.10.0）与 `-Pcrn_version=yutkbx5l`（0.10.1）各跑一次，确认
-     `[CTS] CRN version '...': station FIFO workaround enabled|disabled` 日志符合预期（CI 的 `compat` job 亦会检查）；
-   - 在 PR 里写明你在哪些环境（单人 / 多人、是否装 Xaero / JourneyMap / SnR、CRN 版本）验证过。
-9. **更新文档**：在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 的 mixin 清单里登记目标、注入点、原因与开关。
+动手前先看 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 的模块地图、payload 表、mixin 清单与「落点速查」；完整规则见 §4。新增后把对应条目登记进 ARCHITECTURE。
 
-> 已知脆弱点：Create / CRN 的内部方法、字段与静态类型表都可能在新版本变动。注入失败时先确认目标版本的方法签名，
-> 不要用 `require = 0` 把功能注入"藏起来"；CRN 行为差异（例如 0.10.1 的 FIFO）必须通过 `CrnVersion` 门控，
-> 不能在 CRN 已自行处理时继续叠加补偿。
+- **Mixin**：先确认目标版本的方法签名与描述符。功能注入用 `require = 1`，软集成（Xaero）才允许 `require = 0` + 降级。新类按客户端/服务端分别注册进 `create_trains_scheduling.mixins.json` 的 `mixins` / `client` / `server`（Xaero 用 `create_trains_scheduling.xaero.mixins.json`）；需要时在 `CtsMixinPlugin` 按 `LoadingModList` / `CrnVersion` 门控，不要读 `Config`。`./gradlew runData` 验证无 `InjectionError`；客户端注入与 CRN 目标按 §2.2 用 `runClient` / compat 矩阵覆盖。
+- **时刻表条件**：继承合适的 Create 条件类（可参考 `DoorCloseDelayCondition`），在 `commonSetup` 或专用注册方法加入 `Schedule.CONDITION_TYPES`；注册 id 发布后不可改。条件会写入时刻表 NBT：**两端都必须注册**，必要时加 `StartupConfig` 开关、能力握手提示并更新 `COMPATIBILITY*.md`。同步语言键、`ScheduleJsonValidator` 与 `ScheduleSelfTest` 样例。
+- **Payload**：在 `network/` 新建 `CustomPacketPayload` record，在 `DispatchNetwork.register` 注册；ID 发布后不要改名或复用。handler 先 `context.enqueueWork(...)`，服务端先做权限、参数、上限与状态校验；发送前按 §4.3 检查通道；客户端缓存登出时清空。协议变化同步 `COMPATIBILITY*.md` 与 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 的 payload 表。
 
-## 6. 如何新增一个时刻表条件
-
-1. 在 `schedule/condition/` 新建类，继承合适的 Create 条件基类（定时类可继承 `ScheduledDelay`，参考
-   `DoorCloseDelayCondition`），或直接继承 `ScheduleWaitCondition`；实现 `getId()` 返回
-   `ResourceLocation.fromNamespaceAndPath(MODID, "your_condition")`，以及 `tickCompletion`、`getSummary`、
-   `getWaitingStatus` 等。
-2. 在 `CreateTrainsScheduling.commonSetup` 里（或专用注册方法）把 `Pair.of(id, YourCondition::new)` 加入
-   `Schedule.CONDITION_TYPES`。这是 Create 的公开可变静态列表，**必须等 common setup** 再注册。
-3. **兼容性决策**：条件在时刻表 NBT 里按 id 保存。使用该条件的时刻表：
-   - 旧版本无法读取（除非对方也注册了同 id）；
-   - 不同步注册表，但**客户端与服务端都必须注册**，否则结果不一致。
-   若条件改变了时刻表的可读性，请像 `door_close_delay` 一样用 `StartupConfig` 增加开关（默认开、
-   关闭时跳过注册），并在 [COMPATIBILITY_ZH.md](COMPATIBILITY_ZH.md) / [COMPATIBILITY.md](COMPATIBILITY.md) 和 README 中说明。
-   如果客户端/服务端配置可能不一致，在能力握手（`ServerCapabilitiesPayload`）里带上对应布尔值并提示。
-4. 语言文件补全条件名、摘要、等待状态（`en_us.json` + `zh_cn.json`）；图标尽量复用既有物品（例如列车门）。
-5. 服务端 `tickCompletion` 之外不要做客户端副作用；按条件语义使用服务端 `gameTime` 或世界时间。
-6. 因条件会加入 `Schedule.CONDITION_TYPES`，`ScheduleCatalog` 的目录与 `ScheduleJsonValidator` 的"已注册 id"校验会自动包含它；
-   JSON 往返自检（`ScheduleSelfTest`）如覆盖新条件类型，请扩展样例并保持 PASS。
-7. 更新 `docs/ARCHITECTURE.md` 中"关门条件"或对应数据流章节；若引入了新的持久状态，按 §4.7 / §4.9 清理与持久化。
-
-## 7. 如何新增一个 payload（网络消息）
-
-1. 在 `network/` 新建 `XxxPayload` record，`implements CustomPacketPayload`：
-   - `TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(MODID, "snake_case_name"))`；
-   - `CODEC` 用 `StreamCodec.composite(...)` 或 `ByteBufCodecs`；集合字段给硬上限（参考 `SetRoutePayload.MAX_STATIONS = 512`）；
-   - `type()` 返回 `TYPE`。
-   - ID 一旦发布就不要改名/复用（旧客户端按 id 识别通道）。
-2. 在 `DispatchNetwork.register` 用 `registrar.playToServer(...)` / `playToClient(...)` 注册（`optional()` 已统一设置）。
-3. 服务端 handler：`context.enqueueWork(() -> { ... })` → 取 `ServerPlayer` → **权限检查** → 校验参数/上限/状态 → 调业务 →
-   按需 `AuditLog.record` → 回复 `Component` 消息。需要节流的高频请求接入 `ServerRateLimits`。
-4. 客户端 handler：只更新缓存/触发 UI；遇到服务端请求剪贴板或写剪贴板，必须走确认流程；不要信任 payload 内容。
-5. 发送前检查通道：服务端 `ChannelCheck.canSendTo(player, TYPE)`，客户端 `ClientChannelCheck.canSendToServer(TYPE)`。
-6. 客户端缓存（`TrainStatusCache` / `CircuitInfoCache` 等）在 `ClientEvents.onClientLogout` 清空。
-7. 若改变了协议（新增/修改通道或字段布局）：更新 `COMPATIBILITY.md`、`COMPATIBILITY_ZH.md` 的协议组与矩阵，
-   在发布说明中写清兼容性；新增能力时可参考 `ServerCapabilitiesPayload` 的握手做法。
-8. 在 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) 的 payload 表里登记方向、字段、处理函数与限制。
-
-## 8. Commit / PR 期望
+## 6. Commit / PR 期望
 
 - **小而聚焦**：一个 PR 只做一件事；不要把重构、格式化与行为改动混在一起。改动尽量局部，便于审查与回滚。
 - **分支**：从最新 `main` 开分支，例如 `release-0.1.0-beta`、`feat-door-radius`、`fix-schedule-validation`、`docs-security`。
@@ -310,17 +254,18 @@ CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew bui
   个人服务器配置或任何密钥（以 `.gitignore` 为准）。
 - **发布 PR** 与普通 PR 不同：需要按 [docs/RELEASE.md](docs/RELEASE.md) 完成版本号、README、兼容性矩阵与变更日志的同步。
 
-## 9. 报告安全问题
+## 7. 报告安全问题
 
 **不要为安全漏洞开公开 issue 或公开 PR。** 请通过 GitHub 私密 Security Advisory
 （<https://github.com/plants13/Create-Trains-Scheduling/security/advisories/new>）或直接联系维护者（GitHub `@plants13`）报告。
 详见 [SECURITY.md](SECURITY.md)，其中也列出了**已明确接受的设计风险**（车站开门半径不做权限校验、越红灯无占用联锁等）——
 这些属于文档化的既定行为，不是漏洞；但如果你发现能绕过 64 格/已加载区块限制、绕过权限校验、或绕过剪贴板确认流程的方法，请私密报告。
 
-## 10. 给维护者
+## 8. 给维护者
 
 - 发布流程、版本号规则、检查清单、标签与回滚步骤见 [docs/RELEASE.md](docs/RELEASE.md)。
 - 安全模型与对外口径见 [SECURITY.md](SECURITY.md)；修改权限、审计、剪贴板、override、开门半径相关行为时，
   请同步更新该文件与 README 中对应描述，避免文档承诺超出实现。
 - 发布前请确认 `README*`、`COMPATIBILITY*`、`CHANGELOG.md` 与实际 `Config` / `StartupConfig` / `ClientConfig` 字段一致，
   并确认公开文档只包含面向用户/开发者的项目信息，没有带入个人草稿或内部过程材料。
+- 默认**不自动部署**到实机或服务器：构建完成只报告产物路径，只有明确要求时才复制进实例。

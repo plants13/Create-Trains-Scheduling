@@ -310,7 +310,7 @@ permission checks (the station door radius is the documented exception above).
 - [`CHANGELOG.md`](CHANGELOG.md) — user-visible changes per release (bilingual).
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — module map, data flows, mixin and payload inventory.
 - [`docs/RELEASE.md`](docs/RELEASE.md) — release checklist and runbook (maintainers).
-- [`docs/TESTING.md`](docs/TESTING.md) — what is covered automatically and the manual smoke-test checklist.
+- [`docs/TESTING.md`](docs/TESTING.md) — what is covered automatically, what needs manual verification, and known gaps.
 
 ## Terminology
 
@@ -356,8 +356,9 @@ CI ([`.github/workflows/build.yml`](.github/workflows/build.yml)) has three jobs
 
 **What the automation does not cover:** client-side GUI and map overlays (Xaero / JourneyMap), the actual
 in-game behaviour of station door radius and door-close timing, the departure countdown rendering, CC Lua
-calls, and multiplayer permission / clipboard flows. These are verified manually with the checklist in
-[docs/TESTING.md](docs/TESTING.md); automated checks cover only pure logic and server-side self-tests.
+calls, and multiplayer permission / clipboard flows. These are verified manually (see the scope in
+[docs/TESTING.md](docs/TESTING.md) and the [release smoke-test template](.github/ISSUE_TEMPLATE/release_smoke_test.md));
+automated checks cover only pure logic and server-side self-tests.
 
 ## Known limitations (beta 0.1.0)
 

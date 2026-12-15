@@ -7,7 +7,7 @@
 
 ## 近期（Beta 期间）
 
-- [ ] **真机验收 0.1.0**（清单见 `docs/TESTING.md`）：
+- [ ] **真机验收 0.1.0**（清单见 `.github/ISSUE_TEMPLATE/release_smoke_test.md`，验证范围见 `docs/TESTING.md`）：
   - `door_close_delay` 的图标渲染、关门时序、40 tick 发车宽限、与条件链倒计时的配合
   - 多人游戏剪贴板确认屏（允许 / 拒绝 / 超时）；单人游戏与菜单导入导出的“无弹窗”路径
   - 能力握手提示：配置不一致、旧客户端（≤0.0.12）、旧服务端（≤0.0.12）
@@ -31,7 +31,7 @@
 - [ ] `CrnVersion` 已为 ≥0.10.1 停用 FIFO 补偿；后续 CRN 大版本（0.11+）需复测后再决定是否放宽
 - [ ] Xaero `GuiMapMixin` 仍用字符串 target + `@Shadow`：字段失效时可能整类注入失败；
       考虑版本探测/软降级（目前依赖 mods.toml 的 `[1.45.0,1.46)` 范围 + `require=1` 快速暴露）
-- [ ] 1.20.1 Forge 移植分支未完成（见 `HANDOFF.md` 的移植交接；网络层 P3 尚未开始）
+- [ ] 1.20.1 Forge 移植分支未完成（见该分支的 `docs/PORTING.md`；网络层 P3 尚未开始）
 
 ## 发布 / 运营
 
