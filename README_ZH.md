@@ -271,7 +271,7 @@ station.getVersion()
 - [`CHANGELOG.md`](CHANGELOG.md) —— 各版本的用户可见变更（中英双语）。
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) —— 模块地图、数据流、mixin 与 payload 清单。
 - [`docs/RELEASE.md`](docs/RELEASE.md) —— 发布检查清单与操作手册（维护者）。
-- [`docs/TESTING.md`](docs/TESTING.md) —— 自动化覆盖范围与手工冒烟测试清单。
+- [`docs/TESTING.md`](docs/TESTING.md) —— 自动化覆盖范围、需要手工验证的内容与已知缺口。
 
 ## 术语说明
 
@@ -310,8 +310,8 @@ CI（[`.github/workflows/build.yml`](.github/workflows/build.yml)）包含三个
 - `build` —— 依赖 `test` 与 `compat`，构建 jar、在文件名中插入 7 位 commit 后缀（`<mod_id>-<core>+<sha><rest>.jar`）并上传制品。
 
 **自动化不覆盖：** 客户端 GUI 与地图叠加层（Xaero / JourneyMap）、车站开门半径与关门时序的实际游戏内行为、
-发车倒计时的渲染、CC Lua 调用、多人权限与剪贴板流程。这些依赖 [docs/TESTING.md](docs/TESTING.md) 中的手工清单验收；
-自动化只覆盖纯逻辑与服务端自检。
+发车倒计时的渲染、CC Lua 调用、多人权限与剪贴板流程。这些依赖手工验证（范围见 [docs/TESTING.md](docs/TESTING.md)；
+发布前用 [release smoke-test 模板](.github/ISSUE_TEMPLATE/release_smoke_test.md) 记录结果）；自动化只覆盖纯逻辑与服务端自检。
 
 ## 已知限制（beta 0.1.0）
 

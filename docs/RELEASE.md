@@ -21,19 +21,10 @@
 - **带新功能就升数字版本并重置尾字母**：`0.0.8a → 0.0.9`。
 - 阶段从 `alpha` → `beta`（首个 beta 为 `0.1.0-beta`）；阶段变化本身也提升数字版本。
 - 平台后缀固定为 `-<MC>Neo-<Create 大版本>`，当前是 `-1.21.1Neo-C6`。
-- **下一个版本：`0.1.0-beta-1.21.1Neo-C6`**（首个 beta；由 `0.0.12-alpha` 过渡到 `0.1.0-beta`）。
+- 下一个版本号由本次改动决定：有新功能或阶段变化时提升数字版本，纯 bug 修复时递增尾字母（见上面的规则）。
+- `gradle.properties` 的 `mod_version`、`git tag` 的 `v<version>`、README 的"当前版本"、jar 文件名、Release 标题必须一致。
 
-本次 `0.1.0-beta` 属于"含新功能 + 阶段变化"，因此数字版本升至 `0.1.0`，阶段改为 `beta`。
-`gradle.properties` 的 `mod_version`、`git tag` 的 `v<version>`、README 的"当前版本"、jar 文件名、Release 标题必须一致。
-
-**两端是否都要升级（发布说明必须写清）**：`0.1.0-beta` 建议**客户端与服务端一起升级到同一版本**。原因至少包括：
-
-- 多人游戏的剪贴板访问确认（Allow / Deny）是 **0.1.0 客户端**才有的保护；旧客户端（≤ 0.0.12）不会弹确认屏，直接读写剪贴板；
-- 服务端的只读命令/状态查询限频、一次性路线追踪持久化等属于服务端行为，旧服务端没有；
-- `registerDoorCloseCondition` / `registerDepartureCountdown` 两端必须一致；`0.1.0` 新增能力握手只做提示，不能修复不一致；
-- 旧版服务端（≤ 0.0.12）没有 `server_capabilities` 握手，0.1.0 客户端登录后会提示"服务端可能较旧"。
-
-后续发布时，在变更日志与 Release 说明开头明确写出：**"两端都应升级"还是"仅某一端需要升级/可混用"**，并同步到 [COMPATIBILITY_ZH.md](../COMPATIBILITY_ZH.md) / [COMPATIBILITY.md](../COMPATIBILITY.md) 的矩阵与建议。
+**发布说明必须写清两端是否都要升级。** 依据本次是否改变网络协议、同步注册表 / `CONDITION_TYPES`、启动配置要求或客户端安全流程，并同步到 [COMPATIBILITY_ZH.md](../COMPATIBILITY_ZH.md) / [COMPATIBILITY.md](../COMPATIBILITY.md) 的矩阵与建议。0.1.0-beta 因剪贴板确认屏与能力握手曾建议两端同升；那只是该版本的结论，不是后续版本的默认答案。
 
 ## 2. 发布前检查（Pre-flight）
 
@@ -46,13 +37,13 @@
   - `build`（依赖 `test` 与 `compat`）：`./gradlew build` 并上传 jar 制品。
 - [ ] 本地（或 CI 的 `test` / `compat` / `build` 任务）已通过：
   - `./gradlew build`
-  - `./gradlew test`（JUnit 5 单元测试全部通过；当前 4 个测试类共 40 个用例，纯逻辑如 `NbtJson`、`ScheduleJsonValidator`、`CrnVersion`、`ClientClipboardConsent`）
+  - `./gradlew test`（单元测试全部通过；当前覆盖范围见 [docs/TESTING.md](TESTING.md) §1）
   - `./gradlew runData --console=plain 2>&1 | tee selftest.log`（检查 PASS 与无注入错误）
   - `./gradlew runData -Pcrn_version=yutkbx5l --console=plain`（CRN 0.10.1；确认版本门日志为 `disabled` 且自检 PASS）；默认 `rlsRwxq3`（0.10.0）应为 `enabled`
-- [ ] 已按 [docs/TESTING.md](TESTING.md) 的手工冒烟清单完成游戏内验证（地图叠加层、GUI、门、倒计时、剪贴板确认、多人权限、CC、JourneyMap 等自动化覆盖不到的部分），并记录验证环境（单人/多人、Xaero/JourneyMap、SnR、CRN 版本）。
+- [ ] 已按 [docs/TESTING.md](TESTING.md) §2 的手工验证范围完成游戏内验证（地图叠加层、GUI、门、倒计时、剪贴板确认、多人权限、CC、JourneyMap 等自动化覆盖不到的部分）；用 [release smoke-test 模板](../.github/ISSUE_TEMPLATE/release_smoke_test.md) 建一个 issue 记录结果与环境（单人 / 多人、Xaero / JourneyMap、SnR、CRN 版本）。
 - [ ] 语言文件：`en_us.json` 与 `zh_cn.json` 键集合完全一致、数量一致（可脚本比对），没有遗漏的硬编码玩家可见文本。
 - [ ] 文档与实现一致：
-  - README / README_ZH 的功能、命令、权限、配置表与当前代码一致（0.1.0 有配置项增删、命令权限与限频、剪贴板确认、能力握手等变化，逐项核对）；
+  - README / README_ZH 的功能、命令、权限、配置表与当前代码一致（逐项核对本次新增或改变的配置、命令、权限与行为）；
   - 安全表述不超出实现：不得声称"所有调度操作都经过权限检查"（车站开门半径是明确例外）、不得声称"所有操作都有审计"、不得声称"所有 mixin 都已验证"；
   - [docs/ARCHITECTURE.md](ARCHITECTURE.md) 的 mixin 清单、payload 清单、SavedData 名称、审计覆盖表与代码一致；
   - [SECURITY.md](../SECURITY.md) 的已接受风险、支持版本、剪贴板说明、审计覆盖与实现一致。
@@ -64,8 +55,8 @@
 
 | 位置 | 要改什么 | 备注 |
 | --- | --- | --- |
-| `gradle.properties` | `mod_version=0.1.0-beta-1.21.1Neo-C6` | **唯一版本来源**。`build.gradle` 的 `version = mod_version`；`neoforge.mods.toml` 的 `${mod_version}` 由 `ProcessResources` 自动展开，不需要手改 |
-| `README.md`、`README_ZH.md` | 顶部"Current version / 当前版本"行；构建章节的 jar 输出路径；功能/命令/配置/权限/安全说明中与本次相关的内容 | 两份同步；jar 路径示例：`build/libs/create_trains_scheduling-0.1.0-beta-1.21.1Neo-C6.jar` |
+| `gradle.properties` | `mod_version=<version>`（设为本次版本号） | **唯一版本来源**。`build.gradle` 的 `version = mod_version`；`neoforge.mods.toml` 的 `${mod_version}` 由 `ProcessResources` 自动展开，不需要手改 |
+| `README.md`、`README_ZH.md` | 顶部"Current version / 当前版本"行；构建章节的 jar 输出路径；功能/命令/配置/权限/安全说明中与本次相关的内容 | 两份同步；jar 路径示例：`build/libs/create_trains_scheduling-<version>.jar` |
 | `COMPATIBILITY.md`、`COMPATIBILITY_ZH.md` | 协议组（若新增/变更了通道或同步注册表/条件类型）、功能码、矩阵、两端的升级建议、启动配置说明 | 涉及兼容性时必改；只改客户端显示或纯服务端修复时可只补说明 |
 | `CHANGELOG.md` | 新增本次版本小节（中文 + English），规则见 §4 | 只写用户可见变化；不要写工单/PR 编号或状态文字 |
 | `SECURITY.md` | 支持版本表；安全模型/已接受风险/审计覆盖/剪贴板行为有变化时同步 | 中英双语两部分都要改 |
@@ -79,7 +70,7 @@
 改完后建议全局搜索旧版本号，确认没有遗漏（示例）：
 
 ```bash
-git grep -n "0\.0\.12" -- ':!build' ':!CHANGELOG.md' ':!docs/RELEASE.md'
+git grep -nF "<旧版本号>" -- ':!build' ':!CHANGELOG.md' ':!docs/RELEASE.md'
 ```
 
 > 历史版本号出现在 `COMPATIBILITY*.md` 的旧版本说明、`CHANGELOG.md` 与 `NOTICE` 中属于正常，不要全局替换历史记录。
@@ -101,9 +92,9 @@ git grep -n "0\.0\.12" -- ':!build' ':!CHANGELOG.md' ':!docs/RELEASE.md'
 **模板（中文）**
 
 ```markdown
-## 0.1.0-beta-1.21.1Neo-C6 — YYYY-MM-DD
+## <VERSION> — YYYY-MM-DD
 
-> 首次 beta。**客户端与服务端都应升级到本版本**（旧客户端 ≤ 0.0.12 不会弹出剪贴板确认；两端启动配置需一致）。
+> <是否建议两端一起升级，以及原因；如有兼容性限制也写在这里>
 
 ### 新增
 - ……
@@ -118,9 +109,9 @@ git grep -n "0\.0\.12" -- ':!build' ':!CHANGELOG.md' ':!docs/RELEASE.md'
 **Template (English)**
 
 ```markdown
-## 0.1.0-beta-1.21.1Neo-C6 — YYYY-MM-DD
+## <VERSION> — YYYY-MM-DD
 
-> First beta. **Both the client and the server should upgrade to this version** (older clients ≤ 0.0.12 do not show the clipboard confirmation prompt; startup config must match on both sides).
+> <Whether both sides should upgrade, and why; include any compatibility caveats here>
 
 ### Added
 - ...
@@ -137,13 +128,13 @@ Release 说明（GitHub Release notes）可以使用同一份双语变更日志�
 
 ## 5. 分支、PR、标签与 Release
 
-以下命令以 `0.1.0-beta-1.21.1Neo-C6` 为例（`VERSION`、`TAG` 变量便于复用）。执行前确认当前目录为仓库根、远端名为 `origin`。
+以下命令用 `gradle.properties` 的 `mod_version` 推出 `VERSION` 与 `TAG`；分支名可自行命名。执行前确认当前目录为仓库根、远端名为 `origin`。
 
 ```bash
 # 0) 变量
-VERSION="0.1.0-beta-1.21.1Neo-C6"
+VERSION="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
 TAG="v${VERSION}"
-BRANCH="release-0.1.0-beta"
+BRANCH="release-${VERSION}"
 
 # 1) 从最新 main 切发布分支
 git switch main
@@ -196,7 +187,7 @@ ls -l "build/libs/create_trains_scheduling-${VERSION}.jar"
 sha256sum "build/libs/create_trains_scheduling-${VERSION}.jar"   # Windows: Get-FileHash -Algorithm SHA256 <jar>
 
 #    b) 或从该提交的 CI build 任务下载 artifact（jar-<sha>）；CI 产物名会把 7 位 commit 插到版本核心号之后，例如：
-#       create_trains_scheduling-0.0.10a+6328c2f-alpha-1.21.1Neo-C6.jar
+#       create_trains_scheduling-<version>+<shortsha>-<suffix>.jar
 #       发布时建议改回可辨识的正式名字，或与说明中列出的文件名保持一致。
 
 # 8) 创建预发布 Release 并上传 jar（--prerelease；--notes-file 放双语说明）
@@ -207,7 +198,7 @@ gh release create "${TAG}" \
   "build/libs/create_trains_scheduling-${VERSION}.jar"
 ```
 
-- 标题与标签：`gh release create v0.1.0-beta-1.21.1Neo-C6 --prerelease`（标签已推送时直接引用该 tag）。
+- 标题与标签：`gh release create "${TAG}" --prerelease`（标签已推送时直接引用该 tag）。
 - Release 说明需包含：版本亮点/变更（双语）、**两端升级要求**、依赖版本、SHA-256、已知问题或已知限制链接
   （[README_ZH.md](../README_ZH.md) 的"已知限制"、[SECURITY.md](../SECURITY.md) 的已接受风险、[docs/TESTING.md](TESTING.md) 的已知验证缺口）。
 - 发布资产只附用户可用的 mod jar；不要附带 `-sources` / `-javadoc`（CI 上传时已排除），不要附带个人草稿或构建目录压缩包。
@@ -220,7 +211,7 @@ gh release create "${TAG}" \
 - [ ] Release 页面：`--prerelease` 生效；标题、标签、资产名、SHA-256 与本地/CI 产物一致；说明为中英双语且两端升级要求清晰。
 - [ ] 从 Release 页面下载 jar 做一次干净环境安装验证（客户端 + 服务端）：
   - 启动无崩溃、无 mixin 注入错误；日志出现预期启动日志（`[CTS] server started; CRN ...`、CRN 版本门日志）；
-  - 模组列表 / `cts_station.getVersion()` 显示 `0.1.0-beta-1.21.1Neo-C6`；
+  - 模组列表 / `cts_station.getVersion()` 显示 `<version>`；
   - 按 [docs/TESTING.md](TESTING.md) 做一次最小冒烟（菜单、权限、剪贴板确认、门、倒计时、CC）。
 - [ ] 修改 README 的"当前版本"已在发布提交中；标签与 `gradle.properties` 一致。
 - [ ] 如有公告渠道（Modrinth/CurseForge/Discord 等，若使用），同步版本号、升级要求与已知问题。
@@ -250,7 +241,7 @@ sha256sum "build/libs/create_trains_scheduling-${VERSION}.jar"
 1. **立即在 GitHub 上更新/置顶该 Release 说明**：写明已知问题、影响范围、临时规避方法与建议回退的版本；必要时取消发布/删除该 Release 页面（保留标签与 git 历史），避免继续被下载。
 2. **在 `main` 上准备修复**：直接修复并 PR，或先 revert 问题提交（`git revert <sha>`，或在 GitHub 上对合并 PR 使用 Revert），确保 `main` CI 恢复绿色。
 3. **发布修复版本**：
-   - 纯缺陷修复：按版本号规则递增尾字母（若当前版本含尾字母；`0.1.0-beta` 无尾字母时由维护者确定下一可用标识并保持 `gradle.properties`、README、COMPATIBILITY、CHANGELOG、标签一致）；
+   - 纯缺陷修复：按版本号规则递增尾字母；若当前版本没有可递增的尾字母，由维护者选定下一个可用标识，并保持 `gradle.properties`、README、COMPATIBILITY、CHANGELOG、标签一致；
    - 若同时包含新功能：递增数字版本并重置尾字母。
    - 重复 §5 流程：发布分支 → PR → CI → 合并 → 新标签（旧标签保留不动）→ `gh release create --prerelease`；在说明中写清"修复了哪个版本的问题"与升级要求。
 4. **通知用户**：说明回退步骤（重新安装上一稳定版本 / 恢复存档备份）与修复版本。
@@ -266,14 +257,14 @@ sha256sum "build/libs/create_trains_scheduling-${VERSION}.jar"
 ```text
 [ ] PR CI：test（单元测试 + runData selftest PASS、无 FAIL/InjectionError）+ compat（CRN 0.10.0 enabled / 0.10.1 disabled）+ build 全绿
 [ ] 本地：./gradlew build / test / runData 通过；CRN 0.10.1 下 runData 门控日志为 disabled
-[ ] 手工冒烟（docs/TESTING.md）：地图（Xaero + JourneyMap）、菜单、权限、override、门半径/关门条件/倒计时、剪贴板确认、CC、重启后一次性路线
-[ ] gradle.properties mod_version = 0.1.0-beta-1.21.1Neo-C6
+[ ] 手工验收（docs/TESTING.md）：地图（Xaero + JourneyMap）、菜单、权限、override、门半径/关门条件/倒计时、剪贴板确认、CC、重启后一次性路线
+[ ] gradle.properties 的 mod_version 与本次版本号一致
 [ ] README.md / README_ZH.md 版本、jar 路径、功能/命令/配置/安全表述已核对
 [ ] COMPATIBILITY.md / COMPATIBILITY_ZH.md 已更新，并写明两端是否都要升级
 [ ] CHANGELOG.md 双语条目（仅 Added/Changed/Removed 用户可见变化）
 [ ] SECURITY.md / docs/ARCHITECTURE.md / docs/TESTING.md 与实际实现一致
 [ ] 无个人草稿、构建产物或内部过程材料被提交
-[ ] PR 合并后 tag v0.1.0-beta-1.21.1Neo-C6 指向合并提交并推送
+[ ] PR 合并后 tag 已指向合并提交并推送
 [ ] gh release create --prerelease 上传 jar、双语说明、SHA-256、升级要求
 [ ] 发布后：main 与 tag CI 均为绿；Release 非 Draft/Pre-release 标记正确；干净环境安装验证通过
 ```
