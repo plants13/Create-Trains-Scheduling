@@ -6,7 +6,7 @@ A NeoForge 1.21.1 addon for [Create](https://github.com/Creators-of-Create/Creat
 dispatch tools, integrated into [Xaero's World Map](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map)
 and [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap).
 
-Current version: **0.1.0-beta-1.21.1Neo-C6** (Minecraft 1.21.1 / NeoForge / Create 6). First beta.
+Current version: **0.1.0a-beta-1.21.1Neo-C6** (Minecraft 1.21.1 / NeoForge / Create 6). Maintenance fix for the first beta.
 
 [简体中文](README_ZH.md)
 
@@ -329,7 +329,7 @@ documentation uses "circuit", while UI labels taken from CRN keep CRN's official
 ./gradlew build
 ```
 
-The jar is written to `build/libs/create_trains_scheduling-0.1.0-beta-1.21.1Neo-C6.jar`.
+The jar is written to `build/libs/create_trains_scheduling-0.1.0a-beta-1.21.1Neo-C6.jar`.
 
 The verification stack:
 
@@ -401,9 +401,9 @@ automated checks cover only pure logic and server-side self-tests.
     sides and restart.
   - *"Your client is older than 0.1.0 (it did not provide the capability handshake)…"* — the client is 0.0.12
     or older; it has no clipboard prompt, and a 0.0.11-or-older client cannot read schedules using
-    `door_close_delay`. Update the client to the server's version (0.1.0-beta).
+    `door_close_delay`. Update the client to the server's version (0.1.0a-beta).
   - *"No capability information received from the server"* — the server is older than 0.1.0 or does not have
-    the mod. Schedules using `door_close_delay` may not display correctly; update both sides to 0.1.0-beta.
+    the mod. Schedules using `door_close_delay` may not display correctly; update both sides to 0.1.0a-beta.
 
   In all cases, keep both sides on the same version with the same `registerDoorCloseCondition` (and
   `registerDepartureCountdown`) values; schedules using `door_close_delay` may be unreadable otherwise.

@@ -4,6 +4,31 @@ Release notes for Create: Trains Scheduling (Minecraft 1.21.1 / NeoForge). Entri
 简体中文 first, then English. Older releases than those listed here are documented on the
 [GitHub Releases](https://github.com/plants13/Create-Trains-Scheduling/releases) page.
 
+## v0.1.0a-beta-1.21.1Neo-C6 (2026-12-21)
+
+> 0.1.0-beta 的修复版本；建议客户端与服务端一起升级到同一版本。
+> Maintenance fix for 0.1.0-beta; updating both client and server to the same version is recommended.
+
+### 简体中文
+
+**修复**
+
+- 修复安装 JourneyMap 6.0.9 时模组无法启动的问题：JourneyMap 的版本号带 Minecraft 前缀（`1.21.1-6.0.9`），此前声明的 `[6.0.9,6.1)` 被 NeoForge 判定为不匹配；现在改为 `[1.21.1-6.0.9,1.21.1-6.1)`
+
+**新增**
+
+- 独立 HTML 时刻表编辑器（`schedule-editor.html`）支持“关门延迟”（`create_trains_scheduling:door_close_delay`）条件：可从条件列表添加，使用值 + 单位（tick / 秒 / 分钟）编辑，并提供中英文名称
+
+### English
+
+**Fixed**
+
+- Fixed a startup failure when JourneyMap 6.0.9 is installed: JourneyMap reports its mod version with the Minecraft prefix (`1.21.1-6.0.9`), so the previous `[6.0.9,6.1)` range was rejected by NeoForge; the range is now `[1.21.1-6.0.9,1.21.1-6.1)`
+
+**Added**
+
+- The standalone schedule editor (`schedule-editor.html`) now supports the "Door Close Delay" condition (`create_trains_scheduling:door_close_delay`): it can be added from the condition list, edited as value + unit (ticks / seconds / minutes), and has English and Chinese names
+
 ## v0.1.0-beta-1.21.1Neo-C6 (2026-12-14)
 
 > 首个 Beta；建议客户端与服务端一起升级到同一版本。
