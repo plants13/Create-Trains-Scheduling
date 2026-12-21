@@ -8,7 +8,7 @@
 | 验证 | 命令 | 覆盖内容 | 判定 |
 | --- | --- | --- | --- |
 | 数据运行 + 自检 | `./gradlew runData --console=plain 2>&1 \| tee selftest.log` | `-Dcts.selftest=true`：`ScheduleSelfTest`（2 条目、循环时刻表、条件链 `ScheduledDelay → DoorCloseDelayCondition` 的 JSON ↔ Schedule 往返 + 校验器接受样例）+ `CrnVersion` 解析自检（6 个样例含新旧写法与 0.10.1 阈值）；`-Dcts.verifyMixin=true`：强制加载 `Train`、`Navigation`、`SignalBoundary`、`SignalEdgeGroup`、`ScheduleRuntime`、`SlidingDoorMovementBehaviour`，触发其上的 mixin 应用 | 日志至少一行 `[CTS selftest] ... PASS`；无 `[CTS selftest] ... FAIL` / `CRASHED`；无 `InjectionError` / `Mixin apply failed` |
-| 单元测试 | `./gradlew test` | `src/test/java` 下的 JUnit 5 测试（ModDevGradle 的 `neoForge.unitTest` 环境，不启动客户端/服务器），当前 **4 个测试类、40 个用例**，针对纯逻辑：`NbtJsonTest`（14；带类型标记的 NBT ↔ JSON 无损往返与非法输入拒绝）、`ScheduleJsonValidatorTest`（15；结构/数量/字符串/已注册 id 等规则）、`CrnVersionTest`（7；版本号解析/阈值）、`ClientClipboardConsentTest`（4；一次性授权窗口） | 全部通过；`build` 任务也会运行 `test` |
+| 单元测试 | `./gradlew test` | `src/test/java` 下的 JUnit 5 测试（ModDevGradle 的 `neoForge.unitTest` 环境，不启动客户端/服务器），当前 **5 个测试类、41 个用例**，针对纯逻辑：`NbtJsonTest`（14；带类型标记的 NBT ↔ JSON 无损往返与非法输入拒绝）、`ScheduleJsonValidatorTest`（15；结构/数量/字符串/已注册 id 等规则）、`CrnVersionTest`（7；版本号解析/阈值）、`ClientClipboardConsentTest`（4；一次性授权窗口）、`ModDependencyRangeTest`（1；JourneyMap 依赖范围接受带 MC 前缀的实际版本） | 全部通过；`build` 任务也会运行 `test` |
 | 构建 | `./gradlew build` | 编译、处理资源（展开 `neoforge.mods.toml` 的 `${mod_version}` 等）、运行 `test`、打 jar | 成功；产物在 `build/libs/` |
 | CRN 版本门矩阵 | `./gradlew runData -Pcrn_version=rlsRwxq3 --console=plain`；`./gradlew runData -Pcrn_version=yutkbx5l --console=plain` | 分别在 CRN 0.10.0-C6 与 0.10.1-beta 下执行 `runData`：自检 PASS、无注入错误，且日志出现 `[CTS] CRN version '...': station FIFO workaround enabled`（0.10.0）或 `disabled`（0.10.1） | PASS + 对应门控日志行；`compat` job 逐项断言 |
 | CI | [.github/workflows/build.yml](../.github/workflows/build.yml) | **`test`** job：`./gradlew test`（单元测试）→ `runData` 自检（按上表判定）→ 上传 `selftest.log`（保留 14 天）；**`compat`** job（矩阵 `rlsRwxq3`→期望 `enabled`、`yutkbx5l`→期望 `disabled`）：`runData -Pcrn_version=...` + 自检判定 + 断言 CRN 门控日志 → 上传 `compat.log`（保留 14 天）；**`build`** job（`needs: [test, compat]`）：`./gradlew build`，把 7 位 commit 插到版本核心号之后重命名 jar（例：`create_trains_scheduling-0.0.10a+6328c2f-alpha-1.21.1Neo-C6.jar`），上传 `jar-<sha>` 制品（保留 30 天，排除 sources/javadoc） | 三个 job 均绿 |
@@ -26,7 +26,7 @@
   （那需要运行中的世界与多辆列车，仍属手工验证）。
   依赖版本由 `gradle.properties` 的 `crn_version`（Modrinth 版本 ID）决定，可用 `-Pcrn_version=...` 覆盖（例如 `rlsRwxq3` = 0.10.0-C6、`yutkbx5l` = 0.10.1-beta）。
 - 单元测试与游戏类（NBT、Create 条件类型等）有编译期依赖，但不需要启动客户端/服务端；不要在其中做世界/网络/注册表操作。
-- 声明范围（`neoforge.mods.toml`）：NeoForge `[21.1.219,21.2)`（已测试 21.1.219 与 21.1.267）、Create `[6.0.10,6.1)`、Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[6.0.9,6.1)`。
+- 声明范围（`neoforge.mods.toml`）：NeoForge `[21.1.219,21.2)`（已测试 21.1.219 与 21.1.267）、Create `[6.0.10,6.1)`、Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)`。
   CRN 为 `[0.10.0-C6,)`，**不写数字上界**：旧版 `1.21.1-beta-0.10.0-C6` 以 MC 版本号开头，Maven 语义下比任何 `0.10.x` / `0.11` 都大，写 `[0.10.0-C6,0.11)` 会直接拒绝 0.10.0。
   已测试 CRN 0.10.0-C6 与 0.10.1-beta、DragonLib 3.0.28 与 3.1.0-beta.2；超出范围请先复测。行为门控由 `CrnVersion` 负责。
 

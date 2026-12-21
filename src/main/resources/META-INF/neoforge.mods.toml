@@ -67,7 +67,9 @@ side="CLIENT"
 [[dependencies.${mod_id}]]
 modId="journeymap"
 type="optional"
-versionRange="[6.0.9,6.1)"
+# JourneyMap 的模组版本号带 MC 前缀（实际为 1.21.1-6.0.9），不能写成 [6.0.9,6.1)，
+# 否则 NeoForge 按 Maven 语义会拒掉 1.21.1-6.0.9。此范围等价于接受 1.21.1-6.0.x。
+versionRange="[1.21.1-6.0.9,1.21.1-6.1)"
 ordering="NONE"
 side="CLIENT"
 

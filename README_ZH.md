@@ -69,7 +69,7 @@
 | Create Railways Navigator（CRN） | `[0.10.0-C6,)` —— **硬依赖**；已测试 0.10.0-C6 与 0.10.1-beta。不写数字上界：CRN 旧版 `1.21.1-beta-0.10.0-C6` 以 MC 版本号开头，按 Maven 语义排在 `0.10.x` 之上，写上界会拒绝 0.10.0；使用更新的 CRN 构建前请先复测 |
 | DragonLib | 3.0.28+（CRN 的依赖；已测试 3.0.28 与 3.1.0-beta.2） |
 | Xaero 的世界地图（可选，客户端） | `[1.45.0,1.46)` —— 1.45.x |
-| JourneyMap（可选，客户端） | `[6.0.9,6.1)` —— 6.0.x |
+| JourneyMap（可选，客户端） | `[1.21.1-6.0.9,1.21.1-6.1)` —— 6.0.x |
 | Steam 'n' Rails | 可选，通过不停车的途经点需要（仅运行时检测，不在 `mods.toml` 中声明） |
 | ComputerCraft / CC:Tweaked | 可选，启用 `cts_station` 外设 |
 | Java | 21 |
@@ -294,7 +294,7 @@ jar 输出到 `build/libs/create_trains_scheduling-0.1.0-beta-1.21.1Neo-C6.jar`�
 验证栈：
 
 - `./gradlew test` —— JUnit 5 单元测试，运行在 ModDevGradle 的单元测试（minecraft-junit）环境中，不启动客户端或服务端。
-  当前 **40 个纯逻辑测试**：`NbtJson`（14）、`ScheduleJsonValidator`（15）、`CrnVersion`（7）、`ClientClipboardConsent`（4）。
+  当前 **41 个纯逻辑测试**：`NbtJson`（14）、`ScheduleJsonValidator`（15）、`CrnVersion`（7）、`ClientClipboardConsent`（4）、`ModDependencyRange`（1）。
 - `./gradlew runData` —— 数据运行，带 `-Dcts.selftest=true -Dcts.verifyMixin=true`：验证 2 个条目（含条件链
   `create:delay → door_close_delay`）的 JSON ↔ Schedule 往返、校验器接受该样例、CRN 版本解析；日志出现
   `[CTS selftest] ... PASS`。mixin 校验会强制加载 6 个服务端可加载的目标类（`Train`、`Navigation`、`SignalBoundary`、

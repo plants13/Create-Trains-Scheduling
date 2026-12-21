@@ -13,7 +13,7 @@ Security fixes are provided for the **latest released version only**. The curren
 `0.1.0-beta-1.21.1Neo-C6` (Minecraft 1.21.1 / NeoForge / Create 6).
 
 Declared dependency ranges (`neoforge.mods.toml`): NeoForge `[21.1.219,21.2)`, Create `[6.0.10,6.1)`, Xaero's World Map `[1.45.0,1.46)`
-and JourneyMap `[6.0.9,6.1)` (optional client integrations). Create Railways Navigator is declared as `[0.10.0-C6,)` with **no numeric upper
+and JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)` (optional client integrations). Create Railways Navigator is declared as `[0.10.0-C6,)` with **no numeric upper
 bound**: CRN's older `1.21.1-beta-0.10.0-C6` version string starts with the Minecraft version and sorts above any `0.10.x`/`0.11` under
 Maven rules, so an upper bound such as `[0.10.0-C6,0.11)` would reject 0.10.0. Tested with CRN 0.10.0-C6 and 0.10.1-beta; re-test
 before using newer CRN builds. The FIFO workaround is gated at runtime by `CrnVersion`.
@@ -321,7 +321,7 @@ restate them will be closed as by-design; bypasses of the checks that *do* exist
 安全修复**只提供给最新的已发布版本**。当前版本线是 `0.1.x` beta，从 `0.1.0-beta-1.21.1Neo-C6` 开始
 （Minecraft 1.21.1 / NeoForge / Create 6）。
 
-声明的依赖范围（`neoforge.mods.toml`）：NeoForge `[21.1.219,21.2)`、Create `[6.0.10,6.1)`、Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[6.0.9,6.1)`（后两者为可选客户端集成）。
+声明的依赖范围（`neoforge.mods.toml`）：NeoForge `[21.1.219,21.2)`、Create `[6.0.10,6.1)`、Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)`（后两者为可选客户端集成）。
 Create Railways Navigator 声明为 `[0.10.0-C6,)`，**没有数字上界**：CRN 旧版版本号 `1.21.1-beta-0.10.0-C6` 以 Minecraft 版本号开头，
 按 Maven 语义大于任何 `0.10.x` / `0.11`，写成 `[0.10.0-C6,0.11)` 这类上界会拒绝 0.10.0。已测试 0.10.0-C6 与 0.10.1-beta；
 使用更新的 CRN 构建前请先复测。FIFO 补偿由 `CrnVersion` 在运行时门控。

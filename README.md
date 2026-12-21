@@ -78,7 +78,7 @@ deliberate exception: the **station door-radius setting is not permission-checke
 | Create Railways Navigator (CRN) | `[0.10.0-C6,)` — **hard dependency**; tested with 0.10.0-C6 and 0.10.1-beta. No numeric upper bound: CRN's old `1.21.1-beta-0.10.0-C6` version string sorts above `0.10.x` under Maven rules, so an upper bound would reject 0.10.0 — re-test before using newer CRN builds |
 | DragonLib | 3.0.28+ (dependency of CRN; tested with 3.0.28 and 3.1.0-beta.2) |
 | Xaero's World Map (optional, client) | `[1.45.0,1.46)` — 1.45.x |
-| JourneyMap (optional, client) | `[6.0.9,6.1)` — 6.0.x |
+| JourneyMap (optional, client) | `[1.21.1-6.0.9,1.21.1-6.1)` — 6.0.x |
 | Steam 'n' Rails | optional, needed for pass-through waypoints (runtime detection only; not declared in `mods.toml`) |
 | ComputerCraft / CC:Tweaked | optional, enables the `cts_station` peripheral |
 | Java | 21 |
@@ -334,8 +334,8 @@ The jar is written to `build/libs/create_trains_scheduling-0.1.0-beta-1.21.1Neo-
 The verification stack:
 
 - `./gradlew test` — JUnit 5 unit tests in ModDevGradle's unit-test (minecraft-junit) environment; no client
-  or server is started. Currently **40 pure-logic tests**: `NbtJson` (14), `ScheduleJsonValidator` (15),
-  `CrnVersion` (7) and `ClientClipboardConsent` (4).
+  or server is started. Currently **41 pure-logic tests**: `NbtJson` (14), `ScheduleJsonValidator` (15),
+  `CrnVersion` (7), `ClientClipboardConsent` (4) and `ModDependencyRange` (1).
 - `./gradlew runData` — data run with `-Dcts.selftest=true -Dcts.verifyMixin=true`: a JSON ↔ Schedule
   round-trip over 2 entries including the condition chain `create:delay → door_close_delay`, the validator
   accepting that sample, and CRN version parsing; a PASS line is logged as `[CTS selftest] ... PASS`. The

@@ -13,7 +13,7 @@
 | 加载器 / 版本 | NeoForge 21.1.x（开发/CI 用 21.1.219，实机/已测试 21.1.267；依赖范围 `[21.1.219,21.2)`，loader `[4,5)`）；Minecraft 1.21.1；Java 21 |
 | 运行侧 | 客户端 + 服务端（`side="BOTH"`）；仅客户端功能（地图叠加层、GUI 注入）在 `client` 分发包/客户端 mixin 中 |
 | 硬依赖 | Create `[6.0.10,6.1)`、Create Railways Navigator (CRN) `[0.10.0-C6,)`（**无数字上界**：旧版 `1.21.1-beta-0.10.0-C6` 在 Maven 语义下大于任何 `0.10.x`/`0.11`，写上界会拒绝 0.10.0；行为门控由 `CrnVersion` 负责；已测试 0.10.0-C6 与 0.10.1-beta）、DragonLib 3.0.28+（已测试 3.0.28 与 3.1.0-beta.2，由 CRN 带入） |
-| 软依赖 | Xaero 世界地图（客户端，mixin；声明 `[1.45.0,1.46)`，即 1.45.x）、JourneyMap（客户端，官方 API v2；声明 `[6.0.9,6.1)`，即 6.0.x）、CC:Tweaked（服务端外设）、Steam 'n' Rails（仅运行时检测，**不在 `mods.toml` 声明**） |
+| 软依赖 | Xaero 世界地图（客户端，mixin；声明 `[1.45.0,1.46)`，即 1.45.x）、JourneyMap（客户端，官方 API v2；声明 `[1.21.1-6.0.9,1.21.1-6.1)`，即 6.0.x）、CC:Tweaked（服务端外设）、Steam 'n' Rails（仅运行时检测，**不在 `mods.toml` 声明**） |
 | 注册表新增 | 仅 1 个同步的 `create:display_source` 条目（`create_trains_scheduling:departure_countdown`，可经启动配置关闭）；**不新增方块 / 物品 / 实体** |
 | 网络 | 16 个 `CustomPacketPayload`，全部注册为 `optional()`；每条发送前检查通道 |
 | 持久化 | SavedData：`create_trains_scheduling_permissions`、`create_trains_scheduling_oneoff`；方块实体 persistent data：`CtsDoorRadius`；另有世界目录下的审计日志文件 |

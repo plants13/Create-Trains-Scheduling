@@ -27,7 +27,9 @@
 > **CRN 不能写数字上界**：CRN 在 0.10.1 换过版本号方案，旧版 `1.21.1-beta-0.10.0-C6` 以 MC 版本号开头，
 > 按 Maven 语义比任何 `0.10.x` / `0.11` 都大，写成 `[0.10.0-C6,0.11)` 会直接拒绝 0.10.0（已验证会启动失败）。
 > 因此 `mods.toml` 对 CRN 保持 `[0.10.0-C6,)`，行为门控交给 `CrnVersion`（≥ 0.10.1 停用本站 FIFO 补偿）。
-> 已测试 0.10.0-C6 与 0.10.1-beta；超出该范围请先复测再宣称支持。可选集成声明范围：Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[6.0.9,6.1)`。
+> 已测试 0.10.0-C6 与 0.10.1-beta；超出该范围请先复测再宣称支持。可选集成声明范围：Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)`。
+>
+> **JourneyMap 的模组版本号带 MC 前缀**（实际为 `1.21.1-6.0.9`）：范围必须写 `[1.21.1-6.0.9,1.21.1-6.1)`；写成 `[6.0.9,6.1)` 会被 NeoForge 的 Maven 版本比较拒绝，0.1.0-beta 曾因此启动失败。
 
 首次打开或修改依赖后，可先运行 `./gradlew build` 让 Gradle 下载依赖并生成运行环境。
 项目使用 Gradle configuration cache；代理等机器相关设置请放在**用户级** Gradle 属性文件里，
@@ -82,12 +84,13 @@
 ```
 
 单元测试位于 `src/test/java`，使用 JUnit 5（ModDevGradle 的 `neoForge.unitTest` 环境，不启动客户端/服务器）；
-当前 4 个测试类、40 个用例，覆盖**不依赖运行中游戏**的纯逻辑：
+当前 5 个测试类、41 个用例，覆盖**不依赖运行中游戏**的纯逻辑：
 
 - `NbtJsonTest`（14 个用例）：带类型标记的 NBT ↔ JSON 无损往返与非法输入拒绝；
 - `ScheduleJsonValidatorTest`（15 个用例）：条目 / 条件数量、字符串、注册 id 等校验规则；
 - `CrnVersionTest`（7 个用例）：新旧两种版本号写法的解析与 `0.10.1` FIFO 阈值判定；
-- `ClientClipboardConsentTest`（4 个用例）：菜单点击后一次性授权窗口（约 10 秒、消费一次、清理）。
+- `ClientClipboardConsentTest`（4 个用例）：菜单点击后一次性授权窗口（约 10 秒、消费一次、清理）；
+- `ModDependencyRangeTest`（1 个用例）：JourneyMap 依赖声明的范围接受带 MC 前缀的实际版本，并拒绝 6.1。
 
 CI 的 `test` job 会运行 `./gradlew test`；`build` job 执行 `./gradlew build` 时也会运行单元测试。新增纯逻辑（校验器、解析器、编解码、路径/限制计算等）
 时请同时补单元测试。需要注册表、世界或客户端的逻辑不属于单元测试范围，请在 PR 中说明验证方式，并在发布前按 [release smoke-test 模板](.github/ISSUE_TEMPLATE/release_smoke_test.md) 与 [docs/TESTING.md](docs/TESTING.md) §2 手工验证。
