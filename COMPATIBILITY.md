@@ -2,6 +2,8 @@
 
 [简体中文](COMPATIBILITY_ZH.md)
 
+> **The latest patch release is `0.1.0a-beta`.** It is a maintenance fix for `0.1.0-beta` with no network protocol, registry or compatibility changes; every `0.1.0-beta` entry below also applies to `0.1.0a-beta` (same protocol group P7).
+
 This table describes **inter-version compatibility of this mod only** (Minecraft 1.21.1 / NeoForge build).
 It answers one question: if a client and a server run different versions of this mod, can the client join,
 and which features stop working?
@@ -48,7 +50,7 @@ Several releases share the same network protocol. They are grouped in the matrix
 | P4 | 0.0.6 | Superset of P3: adds optional clipboard/editor channels. |
 | P5 | 0.0.7 | Superset of P4: adds the optional GUI train-schedule action channel. |
 | P6 | 0.0.8, 0.0.8a, 0.0.9, 0.0.9a, 0.0.9b, 0.0.10, 0.0.10a, 0.0.11, 0.0.12 | Same wire protocol as P5, but adds a **synced** `create:display_source` registry entry. 0.0.9 adds optional station-door-radius channels and server-side separation queue behaviour. 0.0.10 adds no channels; it adds the startup config that can skip the synced entry. 0.0.10a is a fix-only build with no wire or registry change. 0.0.11 adds no channels or registry entries; the route payload gains an upper bound of 512 stations (same wire format), and the audit log, station search and copy-UUID are client/server-local. 0.0.12 adds a schedule condition type id (`door_close_delay`, skip it with `registerDoorCloseCondition`); it is a static type-list entry rather than a synced registry entry, but **schedules that use it cannot be read by 0.0.11 or older**. It also stops applying the station-FIFO workarounds on CRN 0.10.1+. |
-| P7 | 0.1.0-beta | Superset of P6: adds one optional **server → client** `server_capabilities` payload (mod version, protocol version, whether `door_close_delay` / the departure countdown source are enabled). No new client → server payloads and no new synced registry entries. The clipboard allow/deny prompt and the "server may be old" notice are local client behaviour; the "old client" notice is a plain chat message, not a new protocol requirement. |
+| P7 | 0.1.0-beta, 0.1.0a-beta | Superset of P6: adds one optional **server → client** `server_capabilities` payload (mod version, protocol version, whether `door_close_delay` / the departure countdown source are enabled). No new client → server payloads and no new synced registry entries. The clipboard allow/deny prompt and the "server may be old" notice are local client behaviour; the "old client" notice is a plain chat message, not a new protocol requirement. |
 
 ## Matrix
 
@@ -142,16 +144,16 @@ Feature codes:
 
 ## Recommendations
 
-- Run the **same version on client and server**, preferably **0.1.0-beta on both sides**: older clients
-  read/write the clipboard without asking, and only 0.1.0-beta has the capability notices, the expanded
+- Run the **same version on client and server**, preferably **0.1.0a-beta on both sides**: older clients
+  read/write the clipboard without asking, and only the 0.1.0 line has the capability notices, the expanded
   tests and the other 0.1.0 fixes. Mixed pairs work up to 0.0.7 but with feature gaps;
   **0.0.8+ servers require 0.0.8+ clients** unless the server is 0.0.10+ and disables the display source.
 - If any schedule uses the `door_close_delay` condition, keep **both sides at 0.0.12 or newer** with
   `registerDoorCloseCondition = true` (the default) on both. A 0.0.11-or-older client cannot read those
   schedules, and a side that disables the condition cannot read them either. Either side running 0.0.12
   or older will not show the capability notices.
-- A 0.1.0-beta client against a 0.0.12-or-older server is supported but shows a one-time
-  "server may be old" notice; a 0.0.12-or-older client against a 0.1.0-beta server works and may see the
+- A 0.1.0-beta / 0.1.0a-beta client against a 0.0.12-or-older server is supported but shows a one-time
+  "server may be old" notice; a 0.0.12-or-older client against a 0.1.0-beta / 0.1.0a-beta server works and may see the
   one-time "old client" notice when the server enables the door-close condition.
 - Servers on 0.0.8 – 0.0.9b cannot accept unmodded clients. If a server must stay vanilla-client friendly,
   upgrade to 0.0.10+ and set `registerDepartureCountdown = false` in

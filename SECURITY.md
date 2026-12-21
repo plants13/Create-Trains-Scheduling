@@ -10,7 +10,7 @@ security fixes, how to report a vulnerability privately, what protections the mo
 ## Supported versions
 
 Security fixes are provided for the **latest released version only**. The current line is the `0.1.x` beta, starting with
-`0.1.0-beta-1.21.1Neo-C6` (Minecraft 1.21.1 / NeoForge / Create 6).
+`0.1.0-beta-1.21.1Neo-C6` and currently released as `0.1.0a-beta-1.21.1Neo-C6` (Minecraft 1.21.1 / NeoForge / Create 6).
 
 Declared dependency ranges (`neoforge.mods.toml`): NeoForge `[21.1.219,21.2)`, Create `[6.0.10,6.1)`, Xaero's World Map `[1.45.0,1.46)`
 and JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)` (optional client integrations). Create Railways Navigator is declared as `[0.10.0-C6,)` with **no numeric upper
@@ -20,7 +20,7 @@ before using newer CRN builds. The FIFO workaround is gated at runtime by `CrnVe
 
 | Version | Supported? | Notes |
 | --- | --- | --- |
-| Latest `0.1.x` beta (`0.1.0-beta-1.21.1Neo-C6` and later fixes in the same line) | ✅ Yes | Fixes are released as a new version; the latest release only |
+| Latest `0.1.x` beta (`0.1.0a-beta-1.21.1Neo-C6`; includes fixes after `0.1.0-beta-1.21.1Neo-C6`) | ✅ Yes | Fixes are released as a new version; the latest release only |
 | `0.0.x` alpha releases (≤ `0.0.12-alpha-1.21.1Neo-C6`) | ❌ No | Please upgrade. Older clients (≤ 0.0.12) also do **not** show the clipboard confirmation prompt (see below) |
 | `main` / unreleased builds | ⚠️ Best effort | Not a supported release; may be broken at any time |
 | Third-party mods (Create, CRN, DragonLib, Xaero, JourneyMap, CC:Tweaked, Steam 'n' Rails) | — | Report issues in those projects to their own maintainers |
@@ -39,7 +39,7 @@ fix is available.
 
 Please include:
 
-- the mod version (exact file name / `0.1.0-beta-1.21.1Neo-C6` or similar) on **both** client and server, and whether they match;
+- the mod version (exact file name / `0.1.0a-beta-1.21.1Neo-C6` or similar) on **both** client and server, and whether they match;
 - Minecraft, NeoForge, Create, CRN, DragonLib versions; map mods (Xaero / JourneyMap), CC:Tweaked, Steam 'n' Rails if installed;
 - whether this is singleplayer, LAN, or a dedicated server; whether the reporter is OP, has granted permissions, or is an ordinary player;
 - clear reproduction steps, the expected and actual behaviour, and the impact you believe it has;
@@ -318,7 +318,7 @@ restate them will be closed as by-design; bypasses of the checks that *do* exist
 
 ## 支持的版本
 
-安全修复**只提供给最新的已发布版本**。当前版本线是 `0.1.x` beta，从 `0.1.0-beta-1.21.1Neo-C6` 开始
+安全修复**只提供给最新的已发布版本**。当前版本线是 `0.1.x` beta，从 `0.1.0-beta-1.21.1Neo-C6` 开始，当前发布为 `0.1.0a-beta-1.21.1Neo-C6`
 （Minecraft 1.21.1 / NeoForge / Create 6）。
 
 声明的依赖范围（`neoforge.mods.toml`）：NeoForge `[21.1.219,21.2)`、Create `[6.0.10,6.1)`、Xaero 世界地图 `[1.45.0,1.46)`、JourneyMap `[1.21.1-6.0.9,1.21.1-6.1)`（后两者为可选客户端集成）。
@@ -328,7 +328,7 @@ Create Railways Navigator 声明为 `[0.10.0-C6,)`，**没有数字上界**：CR
 
 | 版本 | 是否支持 | 说明 |
 | --- | --- | --- |
-| 最新 `0.1.x` beta（`0.1.0-beta-1.21.1Neo-C6` 及同一版本线内的后续修复版） | ✅ 是 | 修复以新版本发布；只支持最新发布 |
+| 最新 `0.1.x` beta（`0.1.0a-beta-1.21.1Neo-C6`；包含 `0.1.0-beta-1.21.1Neo-C6` 之后的修复） | ✅ 是 | 修复以新版本发布；只支持最新发布 |
 | `0.0.x` alpha 版本（≤ `0.0.12-alpha-1.21.1Neo-C6`） | ❌ 否 | 请升级。旧客户端（≤ 0.0.12）也**不会**弹出剪贴板确认屏（见下文） |
 | `main` / 未发布的构建 | ⚠️ 尽力而为 | 不是受支持的发布版本，随时可能不可用 |
 | 第三方模组（Create、CRN、DragonLib、Xaero、JourneyMap、CC:Tweaked、Steam 'n' Rails） | — | 请向各自维护者报告 |
@@ -345,7 +345,7 @@ Beta 软件：请备份存档；在正式投入使用的服务器上安装新 be
 
 请尽量提供：
 
-- 本模组版本（准确文件名或 `0.1.0-beta-1.21.1Neo-C6` 等），**客户端与服务端各自**的版本以及是否一致；
+- 本模组版本（准确文件名或 `0.1.0a-beta-1.21.1Neo-C6` 等），**客户端与服务端各自**的版本以及是否一致；
 - Minecraft、NeoForge、Create、CRN、DragonLib 版本；若安装，地图模组（Xaero / JourneyMap）、CC:Tweaked、Steam 'n' Rails；
 - 单人、局域网还是专用服务器；报告者是否为 OP、是否被授予权限，还是普通玩家；
 - 清晰的复现步骤、预期与实际行为、你认为的影响；

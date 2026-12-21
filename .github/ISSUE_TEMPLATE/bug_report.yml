@@ -11,13 +11,13 @@ body:
 
         **Do not report security vulnerabilities here.** Report them privately via the [Security Policy](https://github.com/plants13/Create-Trains-Scheduling/blob/main/SECURITY.md) (GitHub Security Advisory), not as a public issue.
 
-        Please fill in the version fields exactly as shown in your mod list or jar file name (for example `0.1.0-beta-1.21.1Neo-C6`). Reports without versions are hard to reproduce.
+        Please fill in the version fields exactly as shown in your mod list or jar file name (for example `0.1.0a-beta-1.21.1Neo-C6`). Reports without versions are hard to reproduce.
   - type: input
     id: mod-version
     attributes:
       label: Mod version (client)
       description: Exact version of this mod on the client, e.g. from the mod list or the jar file name.
-      placeholder: "0.1.0-beta-1.21.1Neo-C6"
+      placeholder: "0.1.0a-beta-1.21.1Neo-C6"
     validations:
       required: true
   - type: input
@@ -25,7 +25,7 @@ body:
     attributes:
       label: Mod version (server), if different
       description: Leave empty when singleplayer or when client and server use the same version.
-      placeholder: "0.1.0-beta-1.21.1Neo-C6"
+      placeholder: "0.1.0a-beta-1.21.1Neo-C6"
     validations:
       required: false
   - type: input

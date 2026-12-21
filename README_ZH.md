@@ -6,7 +6,7 @@
 并集成到 [Xaero 的世界地图](https://www.curseforge.com/minecraft/mc-mods/xaeros-world-map) 与
 [JourneyMap](https://www.curseforge.com/minecraft/mc-mods/journeymap) 中。
 
-当前版本：**0.1.0-beta-1.21.1Neo-C6**（Minecraft 1.21.1 / NeoForge / Create 6）。首个 beta。
+当前版本：**0.1.0a-beta-1.21.1Neo-C6**（Minecraft 1.21.1 / NeoForge / Create 6）。0.1.0-beta 的修复版本。
 
 [English](README.md)
 
@@ -289,7 +289,7 @@ CRN 的 `createrailwaysnavigator:travel_section` 指令官方中文译名为**�
 ./gradlew build
 ```
 
-jar 输出到 `build/libs/create_trains_scheduling-0.1.0-beta-1.21.1Neo-C6.jar`。
+jar 输出到 `build/libs/create_trains_scheduling-0.1.0a-beta-1.21.1Neo-C6.jar`。
 
 验证栈：
 
@@ -344,9 +344,9 @@ CI（[`.github/workflows/build.yml`](.github/workflows/build.yml)）包含三个
   - *"「关门延迟」条件配置不一致：客户端 …，服务端 …"* —— 客户端与服务端的 `registerDoorCloseCondition`
     不一致。请在两端 `create_trains_scheduling-startup.toml` 中设为相同值并重启。
   - *"检测到你的客户端早于 0.1.0（未提供能力握手）…"* —— 客户端是 0.0.12 或更早版本；它没有剪贴板确认屏，
-    且 0.0.11 或更早的客户端读不了含 `door_close_delay` 的时刻表。请把客户端升级到与服务端相同的版本（0.1.0-beta）。
+    且 0.0.11 或更早的客户端读不了含 `door_close_delay` 的时刻表。请把客户端升级到与服务端相同的版本（0.1.0a-beta）。
   - *"未收到服务端能力信息：服务端可能未安装本模组，或是 0.0.12 及更早的版本…"* —— 服务端早于 0.1.0 或未安装本模组。
-    含 `door_close_delay` 的时刻表可能无法正确显示；请把两端都升级到 0.1.0-beta。
+    含 `door_close_delay` 的时刻表可能无法正确显示；请把两端都升级到 0.1.0a-beta。
 
   无论哪种情况，请让两端保持同一版本、相同的 `registerDoorCloseCondition`（以及 `registerDepartureCountdown`）设置；
   否则含 `door_close_delay` 的时刻表可能无法读取。
